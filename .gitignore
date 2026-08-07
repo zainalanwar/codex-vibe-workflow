@@ -1,0 +1,9 @@
+# The lab's generated feature artifacts are experiments, not application source.
+experiments/
+
+# Keep local credentials and agent caches out of version control.
+.env
+.env.*
+.agents/.cache/
+.codex/
+

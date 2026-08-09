@@ -124,7 +124,8 @@ class CodexVibeCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("unpinned latest", result.stdout)
 
-        brief.write_text(brief.read_text() + "\nToken: ghp_123456789012345678901234567890\n")
+        fake_token = "ghp_" + "1234567890" * 3
+        brief.write_text(brief.read_text() + f"\nToken: {fake_token}\n")
         result = self.run_cli("validate", "unsafe-case")
         self.assertEqual(result.returncode, 1)
         self.assertIn("secret", result.stdout.lower())

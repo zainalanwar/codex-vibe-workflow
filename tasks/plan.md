@@ -149,3 +149,29 @@ The repository is intended for an international GitHub audience. Keep Codex conv
 - The local skill explains the distinction between conversation language and repository artifact language.
 - The portable installer copies the language policy guide.
 - Existing route and Guided tests remain green.
+
+## Change Plan: Public GitHub Release
+
+### Overview
+
+Publish the Codex App-native Skill-first Workflow Kit as a public repository named `codex-vibe-workflow`, while preserving the local project history and making the repository safe for international contributors.
+
+### Release Scope
+
+1. Sanitize local filesystem references from public docs.
+2. Add permissive open-source metadata, contributor guidance, security policy, changelog, and CI checks.
+3. Document clone/install usage from GitHub.
+4. Run tests, compile checks, and a public-content scan before creating the public remote.
+5. Create the public GitHub repository and push the current main branch.
+
+### Assumption
+
+Use the repository name `zainalnugroho/codex-vibe-workflow` and an MIT license as the initial public-release default. The license can be changed in a later reviewed commit if the owner chooses another policy.
+
+### Acceptance Criteria
+
+- No absolute local path or credential appears in the public tree.
+- README explains GitHub clone/install and Codex App skill usage.
+- LICENSE, CONTRIBUTING, SECURITY, CHANGELOG, and CI are present.
+- All tests and compile checks pass.
+- The public GitHub repository is reachable at its canonical URL and the pushed default branch matches the local release commit.

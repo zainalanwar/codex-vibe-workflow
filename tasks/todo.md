@@ -55,3 +55,11 @@
 - [x] Document the decision in ADR-003 and project guidance.
 - [x] Test configuration and installer propagation.
 - [x] Re-run the complete test suite and compile checks.
+
+## Phase 8 — Public GitHub release
+
+- [x] Sanitize local paths and public-content references.
+- [x] Add license, contribution, security, changelog, and CI metadata.
+- [x] Document clone/install usage from GitHub.
+- [x] Run release checks and scan for credentials/local paths.
+- [ ] Create the public repository and push the release branch.

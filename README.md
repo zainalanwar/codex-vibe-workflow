@@ -1,6 +1,6 @@
 # Codex Vibe Workflow Lab
 
-This repository is a small, project-local workflow starter for efficient, traceable work in Codex App. It is not an application and it does not install or execute the ten researched repositories.
+Codex Vibe Workflow is a Skill-first workflow kit for Codex App: Guided conversations for beginners, deterministic artifact state, selective context, incremental implementation, and review. It is not an application and it does not install or execute the ten researched repositories.
 
 ## What is included
 
@@ -17,7 +17,12 @@ This repository is a small, project-local workflow starter for efficient, tracea
 
 ## Quick start
 
-From this project root:
+From a cloned repository:
+
+    git clone https://github.com/zainalnugroho/codex-vibe-workflow.git
+    cd codex-vibe-workflow
+
+Initialize the workflow kit:
 
     python3 scripts/codex-vibe.py init
     python3 scripts/codex-vibe.py new my-feature --route standard --title "My Feature"
@@ -94,3 +99,7 @@ The CLI uses Python 3 standard library only. Validate a workflow bundle with:
     python3 scripts/codex-vibe.py validate WORKFLOW_ID
 
 The validator checks route metadata, artifact presence, frontmatter, required headings, likely secret patterns, and unpinned latest markers. It is a structural guard, not a substitute for project tests, code review, or human judgment.
+
+## Public repository
+
+This repository is distributed under the [MIT License](LICENSE). Contributions, security reports, and release history are documented in [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [CHANGELOG.md](CHANGELOG.md).

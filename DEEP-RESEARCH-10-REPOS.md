@@ -79,7 +79,7 @@ Kontrak prosesnya jelas: vibe-agents mengharapkan docs/PRD-*.md dan docs/TechDes
 
 Template AGENTS.md melindungi secrets, infrastructure, migrations, dan third-party integration; ia mendorong plan/approval, test/lint, dependency audit, input validation, auth/rate-limit review. SECURITY.md menyatakan template bukan jaminan generated code aman dan credential MCP harus diperlakukan seperti production. Tetap perlu review karena prompt tidak menggantikan threat model.
 
-**Keputusan: adopsi sebagai workflow utama.** Global skills-nya sudah tersedia di /Users/zainalmacs/.codex/skills; routing project ada di [AGENTS.md](/Users/zainalmacs/Documents/Codex/vibe-coding-workflows-lab/AGENTS.md) dan [WORKFLOW-MATRIX.md](/Users/zainalmacs/Documents/Codex/vibe-coding-workflows-lab/WORKFLOW-MATRIX.md).
+**Keputusan: adopsi sebagai workflow utama.** The Codex Vibe Workflow kit now contains the project-local routing in [AGENTS.md](AGENTS.md) and [WORKFLOW-MATRIX.md](WORKFLOW-MATRIX.md).
 
 ### 5. botingw/rulebook-ai
 

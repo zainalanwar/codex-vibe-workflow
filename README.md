@@ -19,7 +19,7 @@ Codex Vibe Workflow is a Skill-first workflow kit for Codex App: Guided conversa
 
 From a cloned repository:
 
-    git clone https://github.com/zainalnugroho/codex-vibe-workflow.git
+    git clone https://github.com/zainalanwar/codex-vibe-workflow.git
     cd codex-vibe-workflow
 
 Initialize the workflow kit:

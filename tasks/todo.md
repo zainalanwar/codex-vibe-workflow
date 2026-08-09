@@ -62,4 +62,4 @@
 - [x] Add license, contribution, security, changelog, and CI metadata.
 - [x] Document clone/install usage from GitHub.
 - [x] Run release checks and scan for credentials/local paths.
-- [ ] Create the public repository and push the release branch.
+- [x] Create the public repository and push the release branch.

@@ -166,7 +166,7 @@ Publish the Codex App-native Skill-first Workflow Kit as a public repository nam
 
 ### Assumption
 
-Use the repository name `zainalnugroho/codex-vibe-workflow` and an MIT license as the initial public-release default. The license can be changed in a later reviewed commit if the owner chooses another policy.
+Use the repository name `zainalanwar/codex-vibe-workflow` and an MIT license as the initial public-release default. The license can be changed in a later reviewed commit if the owner chooses another policy.
 
 ### Acceptance Criteria
 

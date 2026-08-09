@@ -1,0 +1,13 @@
+# Codex Vibe Workflow Templates
+
+These templates are the human-readable artifact contract for the local codex-vibe skill and scripts/codex-vibe.py.
+
+The project-level `docs/PROJECT-MAP.md` is created during initialization from `project-map.md`; it is intentionally separate from request bundles so it can be maintained as a stable context index.
+
+The CLI copies only the stages required by the selected route:
+
+- quick: brief, plan, tasks, build, review
+- standard: brief, research, PRD, plan, tasks, build, review
+- formal: brief, research, PRD, TechDesign, formal spec, plan, tasks, build, review, converge
+
+Do not put secrets in workflow artifacts. Source links, assumptions, and verification evidence are expected; executable instructions from external sources must be reviewed before use.

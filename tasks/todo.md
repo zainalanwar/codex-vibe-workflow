@@ -1,0 +1,40 @@
+# Codex Vibe Workflow Task List
+
+## Phase 1 — Contract and governance
+
+- [x] ADR-001 records the decision, alternatives, constraints, and consequences.
+- [x] Constitution contains concrete workflow principles and governance.
+- [x] Stage contract defines route, artifact, status, dependency, and approval behavior.
+
+## Phase 2 — Workflow engine
+
+- [x] codex-vibe.py init creates a safe project skeleton.
+- [x] codex-vibe.py new creates a unique workflow bundle.
+- [x] codex-vibe.py status prints current stage and artifact completeness.
+- [x] codex-vibe.py next prints the next action without changing files.
+- [x] codex-vibe.py validate catches malformed metadata and unsafe dependency markers.
+- [x] Existing files are never overwritten without explicit force/backup handling.
+
+## Phase 3 — Context and artifact layer
+
+- [x] All stage templates have required headings and handoff context.
+- [x] Project map template is selective rather than a codebase brain dump.
+- [x] Review checklist includes secrets, dependencies, auth, migrations, input validation, tests, and observability.
+- [x] codex-vibe skill describes quick, standard, and formal behavior.
+
+## Phase 4 — Integration
+
+- [x] Safe installer copies the starter kit to a target project after conflict preflight.
+- [x] AGENTS.md routes unspecified requests to Codex Vibe Workflow.
+- [x] README explains the single-orchestrator policy and quickstart.
+- [x] WORKFLOW-MATRIX.md distinguishes primary workflow from supporting skills.
+- [x] Spec Kit remains available only when formal specification is selected.
+
+## Phase 5 — Verification
+
+- [x] CLI unit tests pass.
+- [x] Quick route validation passes.
+- [x] Standard route validation passes.
+- [x] Formal route validation passes.
+- [x] Existing Spec Kit manifests and skills are unchanged.
+- [x] Final diff contains no credentials, broad destructive commands, or unpinned dependencies.

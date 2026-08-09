@@ -1,0 +1,69 @@
+# Codex Vibe Workflow
+
+Codex Vibe Workflow is the lab's default way to move from an idea to verified implementation. It synthesizes:
+
+- Context hierarchy and selective context loading from context engineering.
+- Research → PRD → TechDesign → build from KhazP's workflow.
+- Formal specification and traceability from Spec Kit.
+- Brainstorming, TDD, review, and finishing discipline from Superpowers.
+- Planning, incremental implementation, security, and quality gates from Agent Skills.
+
+It deliberately does not import their unrelated runtime, MCP, marketplace, binary, or sandbox dependencies.
+
+## State model
+
+Each request is a bundle:
+
+    docs/workflows/<workflow-id>/
+      manifest.json
+      01-brief.md
+      02-research.md
+      03-prd.md
+      04-tech-design.md
+      05-spec.md
+      06-plan.md
+      07-tasks.md
+      08-build.md
+      09-review.md
+      10-converge.md
+
+Only the stages required by the selected route are created. The manifest records the current stage and each artifact status. A new session can resume with status and next instead of reconstructing decisions from conversation history.
+
+The initializer also creates `docs/PROJECT-MAP.md`. Keep that map concise: it points Codex to the project's rules, relevant source areas, established patterns, and verification commands so each task loads a focused context set instead of the entire repository.
+
+## Portable installation
+
+From the lab root, install the engine, templates, local skill, and guide into an application repository:
+
+    python3 scripts/codex-vibe.py install /absolute/path/to/project
+
+The installer preflights every destination before copying. Existing authored files, especially AGENTS.md and workflow bundles, are never overwritten by default.
+
+## Stage economics
+
+### Quick route
+
+Use when the change is bounded and low risk. It removes research and PRD overhead while retaining a brief, explicit plan, task checklist, build evidence, and review.
+
+### Standard route
+
+Use for normal feature/MVP work. Research is required only for questions that can change the direction; the PRD defines user value and acceptance criteria; implementation starts only after a plan/tasks handoff.
+
+### Formal route
+
+Use for high-risk or architecture-changing work. TechDesign or an explicit Spec Kit handoff records interfaces, data flow, failure modes, security, observability, rollback, and alternatives. Convergence closes findings before merge/release.
+
+## Efficiency rules
+
+- Do not ask the agent to read the entire repository. Load the relevant rule file, spec section, source/tests, and one established pattern.
+- Do not write a PRD for a one-line fix; use Quick.
+- Do not start implementation while requirements or high-risk decisions remain ambiguous.
+- Do not create more than one competing plan for the same task.
+- Keep normal tasks small enough for one focused session and roughly five files or fewer.
+- Record decisions once in the bundle and link to them; do not repeat the same context in every prompt.
+- Keep `docs/PROJECT-MAP.md` current when paths, ownership, or verification commands change.
+- Run the focused check after each increment instead of waiting until the end.
+
+## Safety gates
+
+Approval is required before secrets, auth, schema/migrations, infrastructure, dependencies, external integrations, destructive operations, production changes, merge, release, or public communication. A sandbox, redaction proxy, MCP, or agent permission mode does not remove this requirement.

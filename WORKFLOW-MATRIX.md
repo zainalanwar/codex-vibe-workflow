@@ -22,6 +22,7 @@ The local default is Codex Vibe Workflow. Other workflows remain installed as ex
 
 - Quick tasks should not pay the cost of a formal specification.
 - Guided is the beginner/two-way route: one question per turn, plain-language explanations, confirmed decisions, and user acceptance through final convergence.
+- Public repository artifacts default to English; conversation may follow the user's language, with technical identifiers preserved.
 - Standard feature work should produce research, requirements, a plan, and verification evidence.
 - Formal/high-risk work may hand off to Spec Kit, but the handoff must be explicit and recorded in the workflow bundle.
 - A task uses one primary lifecycle. Supporting skills must not create a second plan or state machine.

@@ -22,6 +22,10 @@ Implementation is sliced into small independently verifiable increments. Each in
 
 The workflow never overwrites authored rules or artifacts by default. It asks for approval before changes involving secrets, authentication, authorization, database schema or migrations, infrastructure, new dependencies, external integrations, destructive operations, or production systems.
 
+### VI. International Artifacts, User-Friendly Conversation
+
+Repository-facing artifacts are English-first for international collaboration. Conversation may follow the user's preferred language. Code identifiers, file paths, commands, API fields, errors, URLs, and source quotations are preserved exactly; explanations may be localized.
+
 ## Security and Operational Constraints
 
 - Do not commit secrets, credentials, tokens, private keys, or unreviewed generated config.

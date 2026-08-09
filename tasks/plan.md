@@ -129,3 +129,23 @@ Add a Guided route for users who want a two-way conversation and beginner-friend
 - Existing Quick, Standard, and Formal bundles validate unchanged.
 - The skill explicitly enforces one-question-at-a-time dialogue, plain-language explanations, confirmation gates, and user acceptance testing.
 - All tests and Python compilation checks pass.
+
+## Change Plan: International Repository Language Policy
+
+### Overview
+
+The repository is intended for an international GitHub audience. Keep Codex conversation in the user's preferred language, but make repository-facing artifacts English-first so contributors and external reviewers can understand them without translation.
+
+### Design Decisions
+
+1. Set `repository_artifacts` to English and `conversation` to the user's language in project configuration.
+2. Keep code identifiers, file paths, commands, API fields, errors, and source quotations unchanged.
+3. In Guided mode, ask and explain questions in the user's language, then record the normalized decision in English in the repository artifact.
+4. Add a portable language policy document and an ADR; do not translate existing code identifiers or source evidence.
+
+### Acceptance Criteria
+
+- Fresh initialization records the English-first language policy.
+- The local skill explains the distinction between conversation language and repository artifact language.
+- The portable installer copies the language policy guide.
+- Existing route and Guided tests remain green.

@@ -35,6 +35,8 @@ The numeric prefixes identify artifact families, not a global filename sequence;
 
 The initializer also creates `docs/PROJECT-MAP.md`. Keep that map concise: it points Codex to the project's rules, relevant source areas, established patterns, and verification commands so each task loads a focused context set instead of the entire repository.
 
+Repository language policy is documented in `docs/LANGUAGE-POLICY.md`: conversation follows the user's preference, while repository-facing artifacts default to English for international collaboration.
+
 ## Portable installation
 
 From the lab root, install the engine, templates, local skill, and guide into an application repository:
@@ -66,6 +68,8 @@ The conversation contract is:
 - Complete convergence only after the user confirms the outcome or accepts a clear follow-up.
 
 Guided reduces cognitive load, not safety. The same approval gates apply to secrets, authentication, schema/migrations, infrastructure, dependencies, external integrations, destructive actions, and production changes.
+
+For an Indonesian-speaking beginner, Guided explanations can remain in Indonesian while `02-clarify.md` stores the normalized decision in English. This keeps the user comfortable and the public artifact accessible to international contributors.
 
 ### Standard route
 

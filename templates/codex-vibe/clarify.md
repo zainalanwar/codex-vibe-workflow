@@ -18,8 +18,8 @@ This is a two-way beginner-friendly conversation. Ask one high-impact question a
 
 - Question:
 - Why it matters:
-- Answer:
-- Decision:
+- Answer (original wording, if nuance matters):
+- Decision (normalized English):
 - Status: open / answered / confirmed
 
 Add one question only when the previous answer has been reflected and confirmed. Remove questions that no longer affect the decision.

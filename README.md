@@ -10,6 +10,7 @@ This repository is a small, project-local workflow starter for efficient, tracea
 - Workflow bundles under docs/workflows/<workflow-id>/.
 - Selective context index at docs/PROJECT-MAP.md.
 - Guided beginner route with a persistent two-way clarification stage.
+- English-first repository language policy with user-language conversation support.
 - Project rules in AGENTS.md and routing guidance in WORKFLOW-MATRIX.md.
 - ADR and constitution describing the design and safety policy.
 - Existing Spec Kit integration as an explicit formal-workflow option.
@@ -65,6 +66,12 @@ Guided is still an engineering workflow, but the interaction is conversational:
 6. The workflow reaches final convergence only after the user confirms the outcome or accepts a documented follow-up.
 
 The user remains the authority on product behavior. Approval gates for secrets, authentication, database changes, dependencies, infrastructure, external integrations, destructive operations, and production changes remain unchanged.
+
+## Language policy
+
+This repository is public-facing and international by default. Codex may communicate with you in Bahasa Indonesia, but new repository-facing artifacts are written in English. Technical identifiers, paths, commands, API fields, errors, and source quotations remain unchanged. In Guided mode, Codex explains each English decision back to you in Bahasa Indonesia before asking for confirmation.
+
+See [docs/LANGUAGE-POLICY.md](docs/LANGUAGE-POLICY.md) for the complete rule and project override behavior.
 
 ## Design principles
 

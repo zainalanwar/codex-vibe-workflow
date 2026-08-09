@@ -33,6 +33,8 @@ class CodexVibeCliTests(unittest.TestCase):
         config = json.loads((self.project / ".codex-vibe" / "config.json").read_text())
         self.assertEqual(config["beginner_route"], "guided")
         self.assertTrue(config["interaction"]["guided_one_question_at_a_time"])
+        self.assertEqual(config["language_policy"]["repository_artifacts"], "en")
+        self.assertEqual(config["language_policy"]["conversation"], "user-preference")
         expected = {
             "quick-case": "quick",
             "guided-case": "guided",
@@ -167,6 +169,7 @@ class CodexVibeCliTests(unittest.TestCase):
         self.assertTrue((target / "scripts" / "codex-vibe.py").exists())
         self.assertTrue((target / ".agents" / "skills" / "codex-vibe" / "SKILL.md").exists())
         self.assertTrue((target / "docs" / "PROJECT-MAP.md").exists())
+        self.assertTrue((target / "docs" / "LANGUAGE-POLICY.md").exists())
 
         conflict = subprocess.run(
             [sys.executable, str(SCRIPT), "install", str(target)],

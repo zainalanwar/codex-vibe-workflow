@@ -326,6 +326,13 @@ def cmd_init(args: argparse.Namespace) -> int:
         "default_route": "standard",
         "beginner_route": "guided",
         "created_at": now_iso(),
+        "language_policy": {
+            "conversation": "user-preference",
+            "repository_artifacts": "en",
+            "code_identifiers": "preserve",
+            "source_quotes": "original",
+            "guided_explanation": "user-language",
+        },
         "interaction": {
             "guided_one_question_at_a_time": True,
             "confirm_before_implementation": True,
@@ -376,6 +383,10 @@ def install_sources() -> list[tuple[Path, Path]]:
         (
             source_root / "docs" / "CODEX-VIBE-WORKFLOW.md",
             Path("docs/CODEX-VIBE-WORKFLOW.md"),
+        ),
+        (
+            source_root / "docs" / "LANGUAGE-POLICY.md",
+            Path("docs/LANGUAGE-POLICY.md"),
         ),
     ]
 

@@ -47,3 +47,11 @@
 - [x] Record the route decision in ADR-002.
 - [x] Test guided creation, validation, and clarify-stage advancement.
 - [x] Re-run the complete test suite and compile checks.
+
+## Phase 7 — International repository language policy
+
+- [x] Add English-first artifact policy with user-language conversation support.
+- [x] Add language policy to fresh initialization and the portable installer.
+- [x] Document the decision in ADR-003 and project guidance.
+- [x] Test configuration and installer propagation.
+- [x] Re-run the complete test suite and compile checks.

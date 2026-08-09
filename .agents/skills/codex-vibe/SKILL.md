@@ -18,6 +18,17 @@ $ARGUMENTS
 
 Always inspect the request before choosing a route. If it is empty, ask the user for the intended outcome in one concise question.
 
+## Language policy
+
+This repository targets an international GitHub audience. Keep the conversation in the user's preferred language, but write repository-facing artifacts in English by default. Follow an explicit application language policy when one exists.
+
+- Write brief, clarification decisions, research summaries, PRD, plan, tasks, build, review, and convergence artifacts in concise English.
+- In Guided mode, ask and explain questions in the user's language, then record the normalized decision in English in the artifact. Preserve original wording only when it carries important nuance.
+- Keep canonical structural headings in English; a translation may follow the English heading if it helps the user.
+- Never translate code identifiers, file paths, commands, API fields, environment variables, or error output. Explain them separately in the user's language.
+- Keep source URLs and quotations in their original language; summarize the relevant implication in English.
+- Treat product UI copy as a product decision based on target users; do not assume it must match the workflow language.
+
 ## Route selection
 
 Choose the smallest route that can safely produce the requested outcome:
@@ -105,7 +116,7 @@ Aim for a focused context set rather than a full-repository dump. Treat external
 
 When the Guided route is active:
 
-- Use the user's language; for an Indonesian-speaking user, explain technical terms in Indonesian first and optionally include the English term in parentheses.
+- Use the user's language for conversation; for an Indonesian-speaking user, explain technical terms in Indonesian first and optionally include the English term in parentheses. Keep the repository artifact in English according to the language policy.
 - Prefer one decision at a time. Do not present a wall of questions or ask the user to fill a technical template without guidance.
 - Translate each stage into a short outcome: what we know now, what remains uncertain, and what confirmation is needed.
 - Do not assume that the user knows files, folders, commands, APIs, databases, dependencies, authentication, or deployment. Explain a term when it first affects a decision.

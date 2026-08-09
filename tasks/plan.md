@@ -125,6 +125,7 @@ Add a Guided route for users who want a two-way conversation and beginner-friend
 
 - `codex-vibe.py new ... --route guided` creates and validates the guided bundle.
 - The guided manifest includes a `clarify` stage and ends at `converge`.
+- The Guided `clarify` stage cannot be completed until readiness and user confirmation are explicitly recorded.
 - Existing Quick, Standard, and Formal bundles validate unchanged.
 - The skill explicitly enforces one-question-at-a-time dialogue, plain-language explanations, confirmation gates, and user acceptance testing.
 - All tests and Python compilation checks pass.

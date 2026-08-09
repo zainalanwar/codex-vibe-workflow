@@ -9,6 +9,7 @@ This repository is a small, project-local workflow starter for efficient, tracea
 - Artifact templates under templates/codex-vibe/.
 - Workflow bundles under docs/workflows/<workflow-id>/.
 - Selective context index at docs/PROJECT-MAP.md.
+- Guided beginner route with a persistent two-way clarification stage.
 - Project rules in AGENTS.md and routing guidance in WORKFLOW-MATRIX.md.
 - ADR and constitution describing the design and safety policy.
 - Existing Spec Kit integration as an explicit formal-workflow option.
@@ -29,6 +30,12 @@ Fill the current Markdown artifact, run validation, and advance the stage:
 
 The Codex skill follows the same state machine and records the next stage in the manifest. The CLI manages metadata and Markdown state only; it never edits application source files.
 
+For a beginner-friendly, two-way conversation, choose Guided:
+
+    python3 scripts/codex-vibe.py new my-first-project --route guided --title "My First Project"
+
+Guided asks one high-impact question at a time, explains technical terms, records confirmed decisions in 02-clarify.md, and waits for confirmation before implementation.
+
 To install the portable starter into another application repository, run from this lab:
 
     python3 scripts/codex-vibe.py install /absolute/path/to/your-project
@@ -40,10 +47,24 @@ Initialization also creates docs/PROJECT-MAP.md when it is missing. Fill this ma
 ## Routes
 
 - Quick: brief → plan → tasks → build → review.
+- Guided: brief → clarify → research → PRD → plan → tasks → build → review → converge.
 - Standard: brief → research → PRD → plan → tasks → build → review.
 - Formal: brief → research → PRD → TechDesign/spec → plan → tasks → build → review → converge.
 
-Use Quick for bounded bug fixes and small documentation/configuration changes. Use Standard for features and MVPs. Use Formal for architecture, migration, security, schema, infrastructure, external integrations, or production-impacting work.
+Use Quick for bounded bug fixes and small documentation/configuration changes. Use Guided when the user wants tutoring or says they are new to coding. Use Standard for features and MVPs. Use Formal for architecture, migration, security, schema, infrastructure, external integrations, or production-impacting work.
+
+## Guided beginner mode
+
+Guided is still an engineering workflow, but the interaction is conversational:
+
+1. Codex asks one important question and explains why it matters.
+2. The user answers in ordinary language; no code is required.
+3. Codex records the answer and reflects the decision back for confirmation.
+4. Codex explains the next stage and shows proposed file changes before editing.
+5. After each implementation increment, Codex runs checks and asks the user to verify the behavior.
+6. The workflow reaches final convergence only after the user confirms the outcome or accepts a documented follow-up.
+
+The user remains the authority on product behavior. Approval gates for secrets, authentication, database changes, dependencies, infrastructure, external integrations, destructive operations, and production changes remain unchanged.
 
 ## Design principles
 

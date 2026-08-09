@@ -7,6 +7,7 @@ Codex Vibe Workflow is the lab's default way to move from an idea to verified im
 - Formal specification and traceability from Spec Kit.
 - Brainstorming, TDD, review, and finishing discipline from Superpowers.
 - Planning, incremental implementation, security, and quality gates from Agent Skills.
+- A two-way Guided route with beginner coaching and persistent clarification decisions.
 
 It deliberately does not import their unrelated runtime, MCP, marketplace, binary, or sandbox dependencies.
 
@@ -17,6 +18,7 @@ Each request is a bundle:
     docs/workflows/<workflow-id>/
       manifest.json
       01-brief.md
+      02-clarify.md
       02-research.md
       03-prd.md
       04-tech-design.md
@@ -28,6 +30,8 @@ Each request is a bundle:
       10-converge.md
 
 Only the stages required by the selected route are created. The manifest records the current stage and each artifact status. A new session can resume with status and next instead of reconstructing decisions from conversation history.
+
+The numeric prefixes identify artifact families, not a global filename sequence; the Guided route keeps `02-clarify.md` and `02-research.md` as distinct stage files.
 
 The initializer also creates `docs/PROJECT-MAP.md`. Keep that map concise: it points Codex to the project's rules, relevant source areas, established patterns, and verification commands so each task loads a focused context set instead of the entire repository.
 
@@ -45,6 +49,24 @@ The installer preflights every destination before copying. Existing authored fil
 
 Use when the change is bounded and low risk. It removes research and PRD overhead while retaining a brief, explicit plan, task checklist, build evidence, and review.
 
+### Guided route
+
+Use when the user is new to coding, wants tutoring, or prefers a two-way conversation. Guided adds a `clarify` stage and a final `converge` stage:
+
+    brief → clarify → research → PRD → plan → tasks → build → review → converge
+
+The conversation contract is:
+
+- Ask one high-impact question at a time.
+- Explain why the question matters in the user's language.
+- Record the question, answer, decision, and beginner glossary term in `02-clarify.md`.
+- Reflect the answer and wait for confirmation before the next decision.
+- Show intended file changes and verification steps before editing.
+- After every build increment, explain the check result and request user acceptance of the behavior.
+- Complete convergence only after the user confirms the outcome or accepts a clear follow-up.
+
+Guided reduces cognitive load, not safety. The same approval gates apply to secrets, authentication, schema/migrations, infrastructure, dependencies, external integrations, destructive actions, and production changes.
+
 ### Standard route
 
 Use for normal feature/MVP work. Research is required only for questions that can change the direction; the PRD defines user value and acceptance criteria; implementation starts only after a plan/tasks handoff.
@@ -56,6 +78,7 @@ Use for high-risk or architecture-changing work. TechDesign or an explicit Spec 
 ## Efficiency rules
 
 - Do not ask the agent to read the entire repository. Load the relevant rule file, spec section, source/tests, and one established pattern.
+- In Guided mode, ask one decision question per turn and store the answer in the active bundle.
 - Do not write a PRD for a one-line fix; use Quick.
 - Do not start implementation while requirements or high-risk decisions remain ambiguous.
 - Do not create more than one competing plan for the same task.

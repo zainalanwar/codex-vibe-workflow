@@ -33,6 +33,7 @@ The workflow never overwrites authored rules or artifacts by default. It asks fo
 
 ## Workflow and Quality Gates
 
+- Guided route: brief, clarify, research, PRD, plan, tasks, build, review, converge; one question per turn and user confirmation at each high-impact handoff.
 - Quick route: brief, plan, tasks, build, review.
 - Standard route: brief, research, PRD, plan, tasks, build, review.
 - Formal route: brief, research, PRD, TechDesign or formal spec, plan, tasks, build, review, converge.

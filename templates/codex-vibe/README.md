@@ -7,6 +7,7 @@ The project-level `docs/PROJECT-MAP.md` is created during initialization from `p
 The CLI copies only the stages required by the selected route:
 
 - quick: brief, plan, tasks, build, review
+- guided: brief, clarify, research, PRD, plan, tasks, build, review, converge
 - standard: brief, research, PRD, plan, tasks, build, review
 - formal: brief, research, PRD, TechDesign, formal spec, plan, tasks, build, review, converge
 

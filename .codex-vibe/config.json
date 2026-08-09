@@ -3,7 +3,13 @@
   "schema_version": 1,
   "workflow_root": "docs/workflows",
   "default_route": "standard",
+  "beginner_route": "guided",
   "created_at": "2026-08-09T02:31:55+00:00",
+  "interaction": {
+    "guided_one_question_at_a_time": true,
+    "confirm_before_implementation": true,
+    "explain_terms_in_user_language": true
+  },
   "policy": {
     "preserve_agents": true,
     "approval_required_for": [

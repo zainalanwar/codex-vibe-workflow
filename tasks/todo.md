@@ -41,9 +41,9 @@
 
 ## Phase 6 — Guided beginner route
 
-- [ ] Add the guided route and clarify stage to the CLI contract.
-- [ ] Add the two-way clarification artifact and template.
-- [ ] Add beginner coaching rules to the skill and project routing docs.
-- [ ] Record the route decision in ADR-002.
-- [ ] Test guided creation, validation, and clarify-stage advancement.
-- [ ] Re-run the complete test suite and compile checks.
+- [x] Add the guided route and clarify stage to the CLI contract.
+- [x] Add the two-way clarification artifact and template.
+- [x] Add beginner coaching rules to the skill and project routing docs.
+- [x] Record the route decision in ADR-002.
+- [x] Test guided creation, validation, and clarify-stage advancement.
+- [x] Re-run the complete test suite and compile checks.

@@ -324,7 +324,13 @@ def cmd_init(args: argparse.Namespace) -> int:
         "schema_version": SCHEMA_VERSION,
         "workflow_root": str(WORKFLOW_DIR),
         "default_route": "standard",
+        "beginner_route": "guided",
         "created_at": now_iso(),
+        "interaction": {
+            "guided_one_question_at_a_time": True,
+            "confirm_before_implementation": True,
+            "explain_terms_in_user_language": True,
+        },
         "policy": {
             "preserve_agents": True,
             "approval_required_for": [
@@ -551,6 +557,8 @@ def cmd_complete(args: argparse.Namespace) -> int:
     info = manifest["artifacts"][stage]
     artifact = bundle / info["file"]
     issues = validate_bundle(root, bundle, only_stage=stage)
+    if stage == "clarify":
+        issues.extend(guided_clarify_completion_issues(artifact))
     if issues:
         formatted = "\n".join(f"- {issue}" for issue in issues)
         raise WorkflowError(f"Cannot complete {stage}; fix validation issues:\n{formatted}")
@@ -574,6 +582,25 @@ def cmd_complete(args: argparse.Namespace) -> int:
     else:
         print("Workflow complete.")
     return 0
+
+
+def guided_clarify_completion_issues(artifact: Path) -> list[str]:
+    """Require explicit readiness confirmation before leaving Guided clarification."""
+    text = artifact.read_text(encoding="utf-8")
+    issues: list[str] = []
+    if "Status: confirmed" not in text:
+        issues.append("clarify: mark the current decision Status as confirmed after the user's answer.")
+    readiness = (
+        "The user can state the desired outcome in their own words.",
+        "The minimum useful scope is agreed.",
+        "Important constraints and risks are understood.",
+        "Open questions are either answered or explicitly deferred.",
+        "The user confirms readiness for the next stage.",
+    )
+    missing = [f"- [x] {item}" for item in readiness if f"- [x] {item}" not in text]
+    if missing:
+        issues.append("clarify: mark every Readiness Check item as [x] after reviewing it with the user.")
+    return issues
 
 
 def validate_bundle(root: Path, bundle: Path, only_stage: str | None = None) -> list[str]:

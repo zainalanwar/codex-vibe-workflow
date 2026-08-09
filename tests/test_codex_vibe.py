@@ -30,6 +30,9 @@ class CodexVibeCliTests(unittest.TestCase):
     def test_all_routes_create_valid_bundles(self):
         self.assertEqual(self.run_cli("init").returncode, 0)
         self.assertTrue((self.project / "docs" / "PROJECT-MAP.md").exists())
+        config = json.loads((self.project / ".codex-vibe" / "config.json").read_text())
+        self.assertEqual(config["beginner_route"], "guided")
+        self.assertTrue(config["interaction"]["guided_one_question_at_a_time"])
         expected = {
             "quick-case": "quick",
             "guided-case": "guided",
@@ -62,6 +65,14 @@ class CodexVibeCliTests(unittest.TestCase):
         self.assertEqual(next_stage.returncode, 0)
         self.assertIn("one question", next_stage.stdout.lower())
 
+        blocked = self.run_cli("complete", "beginner-case", "clarify")
+        self.assertEqual(blocked.returncode, 2)
+        self.assertIn("Readiness Check", blocked.stderr)
+        clarify = bundle / "02-clarify.md"
+        confirmed = clarify.read_text().replace(
+            "Status: open / answered / confirmed", "Status: confirmed"
+        ).replace("- [ ]", "- [x]")
+        clarify.write_text(confirmed)
         self.assertEqual(self.run_cli("complete", "beginner-case", "clarify").returncode, 0)
         manifest = json.loads((bundle / "manifest.json").read_text())
         self.assertEqual(manifest["current_stage"], "research")

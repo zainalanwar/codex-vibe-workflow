@@ -26,6 +26,17 @@ MANIFEST_NAME = "manifest.json"
 
 ROUTES: dict[str, list[str]] = {
     "quick": ["brief", "plan", "tasks", "build", "review"],
+    "guided": [
+        "brief",
+        "clarify",
+        "research",
+        "prd",
+        "plan",
+        "tasks",
+        "build",
+        "review",
+        "converge",
+    ],
     "standard": ["brief", "research", "prd", "plan", "tasks", "build", "review"],
     "formal": [
         "brief",
@@ -43,6 +54,7 @@ ROUTES: dict[str, list[str]] = {
 
 STAGE_FILES: dict[str, str] = {
     "brief": "01-brief.md",
+    "clarify": "02-clarify.md",
     "research": "02-research.md",
     "prd": "03-prd.md",
     "tech-design": "04-tech-design.md",
@@ -56,6 +68,7 @@ STAGE_FILES: dict[str, str] = {
 
 STAGE_ACTIONS: dict[str, str] = {
     "brief": "Capture the user outcome, scope, non-goals, constraints, and open questions.",
+    "clarify": "Ask one high-impact question at a time, explain terms, record the answer, and wait for confirmation.",
     "research": "Collect primary sources and record findings, assumptions, and unknowns.",
     "prd": "Define user scenarios, functional requirements, acceptance criteria, and out-of-scope work.",
     "tech-design": "Choose architecture, interfaces, data flow, failure modes, and security controls.",
@@ -74,6 +87,14 @@ REQUIRED_HEADINGS: dict[str, tuple[str, ...]] = {
         "## Non-Goals",
         "## Constraints and Risks",
         "## Open Questions",
+        "## Handoff Context",
+    ),
+    "clarify": (
+        "## Conversation Contract",
+        "## Question Queue",
+        "## Decisions Confirmed",
+        "## Beginner Glossary",
+        "## Readiness Check",
         "## Handoff Context",
     ),
     "research": (
@@ -506,6 +527,8 @@ def cmd_next(args: argparse.Namespace) -> int:
     print(f"Action: {STAGE_ACTIONS[current]}")
     if current in {"brief", "research", "prd", "tech-design", "spec", "plan", "tasks"}:
         print("Gate: complete the artifact and run validate before completing the stage.")
+    elif current == "clarify":
+        print("Gate: ask one question, explain why it matters, record the answer, and get user confirmation before continuing.")
     elif current == "build":
         print("Gate: implement one task increment, run focused checks, and record evidence.")
     else:

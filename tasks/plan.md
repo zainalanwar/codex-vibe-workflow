@@ -100,3 +100,31 @@ The workflow will be called Codex Vibe Workflow and will be invoked through one 
 - Whether the workflow should later be copied into a reusable global skill or remain project-local.
 - Whether a future real application should use docs/workflows or a project-specific directory alias.
 - Whether users prefer Indonesian or English artifact templates; v1 will use English headings with concise Indonesian guidance.
+
+## Change Plan: Guided Beginner Route
+
+### Overview
+
+Add a Guided route for users who want a two-way conversation and beginner-friendly coaching from the initial idea through final review. Existing Quick, Standard, and Formal routes remain unchanged.
+
+### Design Decisions
+
+1. Name the new route `guided` and expose it through the same CLI and project-local skill.
+2. Add a dedicated `clarify` artifact to persist one-question-at-a-time decisions, answers, plain-language explanations, and readiness confirmation.
+3. Use the route `brief → clarify → research → PRD → plan → tasks → build → review → converge`.
+4. Keep the dialogue contract in the skill: ask one high-impact question per turn, explain terms, show the next change before editing, and pause for user confirmation at every handoff.
+5. Keep risk approval gates unchanged; beginner mode reduces cognitive load but never reduces safety.
+
+### Ordered Slices
+
+1. Route contract: update route/stage constants, templates, CLI next-stage guidance, and structural tests.
+2. Beginner guidance: update skill, AGENTS routing, README, workflow guide, matrix, constitution, and config documentation.
+3. Decision record: add ADR-002 and update task tracking.
+
+### Acceptance Criteria
+
+- `codex-vibe.py new ... --route guided` creates and validates the guided bundle.
+- The guided manifest includes a `clarify` stage and ends at `converge`.
+- Existing Quick, Standard, and Formal bundles validate unchanged.
+- The skill explicitly enforces one-question-at-a-time dialogue, plain-language explanations, confirmation gates, and user acceptance testing.
+- All tests and Python compilation checks pass.

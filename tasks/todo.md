@@ -38,3 +38,12 @@
 - [x] Formal route validation passes.
 - [x] Existing Spec Kit manifests and skills are unchanged.
 - [x] Final diff contains no credentials, broad destructive commands, or unpinned dependencies.
+
+## Phase 6 — Guided beginner route
+
+- [ ] Add the guided route and clarify stage to the CLI contract.
+- [ ] Add the two-way clarification artifact and template.
+- [ ] Add beginner coaching rules to the skill and project routing docs.
+- [ ] Record the route decision in ADR-002.
+- [ ] Test guided creation, validation, and clarify-stage advancement.
+- [ ] Re-run the complete test suite and compile checks.

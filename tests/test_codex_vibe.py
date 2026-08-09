@@ -32,6 +32,7 @@ class CodexVibeCliTests(unittest.TestCase):
         self.assertTrue((self.project / "docs" / "PROJECT-MAP.md").exists())
         expected = {
             "quick-case": "quick",
+            "guided-case": "guided",
             "standard-case": "standard",
             "formal-case": "formal",
         }
@@ -42,6 +43,28 @@ class CodexVibeCliTests(unittest.TestCase):
             )
             result = self.run_cli("validate", workflow_id)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_guided_route_requires_clarification_before_research(self):
+        self.assertEqual(self.run_cli("init").returncode, 0)
+        created = self.run_cli("new", "beginner-case", "--route", "guided")
+        self.assertEqual(created.returncode, 0, created.stdout + created.stderr)
+        bundle = self.project / "docs" / "workflows" / "beginner-case"
+        self.assertTrue((bundle / "02-clarify.md").exists())
+        manifest = json.loads((bundle / "manifest.json").read_text())
+        self.assertEqual(manifest["current_stage"], "brief")
+        self.assertEqual(manifest["stages"][1], "clarify")
+
+        self.assertEqual(self.run_cli("complete", "beginner-case", "brief").returncode, 0)
+        status = self.run_cli("status", "beginner-case")
+        self.assertEqual(status.returncode, 0)
+        self.assertIn("Current stage: clarify", status.stdout)
+        next_stage = self.run_cli("next", "beginner-case")
+        self.assertEqual(next_stage.returncode, 0)
+        self.assertIn("one question", next_stage.stdout.lower())
+
+        self.assertEqual(self.run_cli("complete", "beginner-case", "clarify").returncode, 0)
+        manifest = json.loads((bundle / "manifest.json").read_text())
+        self.assertEqual(manifest["current_stage"], "research")
 
     def test_init_preserves_authored_project_map(self):
         self.assertEqual(self.run_cli("init").returncode, 0)

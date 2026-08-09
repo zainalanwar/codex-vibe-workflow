@@ -1,105 +1,203 @@
-# Codex Vibe Workflow Lab
+# Codex Vibe Workflow
 
-Codex Vibe Workflow is a Skill-first workflow kit for Codex App: Guided conversations for beginners, deterministic artifact state, selective context, incremental implementation, and review. It is not an application and it does not install or execute the ten researched repositories.
+<p align="center">
+  <strong>Turn an unfinished idea into a verified, shippable increment.</strong><br>
+  A Skill-first workflow kit for Codex App—designed for clear decisions, focused context, and safe progress.
+</p>
 
-## What is included
+<p align="center">
+  <a href="https://github.com/zainalanwar/codex-vibe-workflow/actions/workflows/ci.yml"><img src="https://github.com/zainalanwar/codex-vibe-workflow/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="https://github.com/zainalanwar/codex-vibe-workflow/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square" alt="MIT License"></a>
+  <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.9%E2%80%933.12-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9 through 3.12"></a>
+  <a href="https://github.com/zainalanwar/codex-vibe-workflow/stargazers"><img src="https://img.shields.io/github/stars/zainalanwar/codex-vibe-workflow?style=flat-square" alt="GitHub stars"></a>
+</p>
 
-- Codex Vibe Workflow skill at .agents/skills/codex-vibe/SKILL.md.
-- Dependency-free state manager at scripts/codex-vibe.py.
-- Artifact templates under templates/codex-vibe/.
-- Workflow bundles under docs/workflows/<workflow-id>/.
-- Selective context index at docs/PROJECT-MAP.md.
-- Guided beginner route with a persistent two-way clarification stage.
-- English-first repository language policy with user-language conversation support.
-- Project rules in AGENTS.md and routing guidance in WORKFLOW-MATRIX.md.
-- ADR and constitution describing the design and safety policy.
-- Existing Spec Kit integration as an explicit formal-workflow option.
+> New to coding? Start with **Guided**. Codex asks one useful question at a time, explains the terminology, records the decision, and waits for your confirmation before moving forward.
+
+## Why this exists
+
+Vibe coding is fast when the idea is small and obvious. It becomes fragile when the task grows: decisions disappear into chat, context becomes noisy, and implementation starts before the problem is understood.
+
+Codex Vibe Workflow adds a lightweight operating system for that moment. It keeps the conversation human, turns decisions into durable Markdown artifacts, and makes every stage verifiable without forcing every project through a heavyweight specification process.
+
+You bring the idea. The workflow helps you keep the thread from idea to review.
+
+## See the workflow
+
+```mermaid
+flowchart LR
+    IDEA["Your idea"] --> CHOOSE{"Choose the smallest safe route"}
+
+    CHOOSE --> QUICK["Quick<br/>small fix"]
+    CHOOSE --> GUIDED["Guided<br/>beginner + brainstorming"]
+    CHOOSE --> STANDARD["Standard<br/>feature or MVP"]
+    CHOOSE --> FORMAL["Formal<br/>architecture or risk"]
+
+    QUICK --> QPATH["Brief → Plan → Tasks"]
+    GUIDED --> GPATH["Brief → Clarify → Research → PRD"]
+    STANDARD --> SPATH["Brief → Research → PRD → Plan"]
+    FORMAL --> FPATH["Brief → Research → PRD → TechDesign / Spec"]
+
+    QPATH --> BUILD["Build in small increments"]
+    GPATH --> BUILD
+    SPATH --> BUILD
+    FPATH --> BUILD
+
+    BUILD --> REVIEW["Review, test, and verify"]
+    REVIEW --> OUTCOME["A traceable, shippable outcome"]
+```
+
+The same state machine is available through the Codex skill and the dependency-free CLI. The CLI manages workflow metadata and Markdown state; it never edits application source files for you.
+
+## What you get
+
+| You bring | The workflow provides | You keep |
+| --- | --- | --- |
+| An idea, request, or problem | A route matched to the risk and clarity of the task | Authority over product decisions |
+| Natural-language answers | Briefs, decisions, research, PRD, plan, tasks, build, and review artifacts | A resumable project history |
+| A Codex App workspace | Focused context and explicit handoffs between stages | A clean conversation instead of a prompt pile |
+| Beginner questions | Plain-language explanations and one-question-at-a-time guidance | Confidence without needing coding vocabulary |
+
+## Choose your route
+
+| Route | Best for | Lifecycle |
+| --- | --- | --- |
+| **Guided** ⭐ | Beginners, brainstorming, tutoring, or two-way discovery | `brief → clarify → research → PRD → plan → tasks → build → review → converge` |
+| **Quick** | A bounded bug fix, small documentation change, or tiny configuration adjustment | `brief → plan → tasks → build → review` |
+| **Standard** | Features, MVPs, and cross-file user flows | `brief → research → PRD → plan → tasks → build → review` |
+| **Formal** | Architecture, migrations, security, schema, infrastructure, or external integrations | `brief → research → PRD → TechDesign/spec → plan → tasks → build → review → converge` |
+
+Guided is the recommended starting point when you do not have a coding background. It does not remove engineering discipline; it lowers the language barrier while keeping confirmation and safety gates intact.
+
+## A beginner-friendly conversation loop
+
+```mermaid
+flowchart TD
+    ASK["Codex asks one high-impact question"] --> EXPLAIN["Codex explains why it matters"]
+    EXPLAIN --> ANSWER["You answer in ordinary language"]
+    ANSWER --> RECORD["Decision is recorded in 02-clarify.md"]
+    RECORD --> CONFIRM["Codex reflects it back for confirmation"]
+    CONFIRM --> NEXT["Move to the next decision or stage"]
+    NEXT --> ASK
+```
+
+In Guided mode, you can speak Bahasa Indonesia while repository-facing artifacts remain English-first for international contributors. Technical identifiers, paths, commands, errors, URLs, and source quotations are preserved exactly.
 
 ## Quick start
 
-From a cloned repository:
+### 1. Clone the workflow kit
 
-    git clone https://github.com/zainalanwar/codex-vibe-workflow.git
-    cd codex-vibe-workflow
+```bash
+git clone https://github.com/zainalanwar/codex-vibe-workflow.git
+cd codex-vibe-workflow
+```
 
-Initialize the workflow kit:
+Open the cloned folder as a workspace in Codex App. The primary skill is available at `.agents/skills/codex-vibe/SKILL.md`.
 
-    python3 scripts/codex-vibe.py init
-    python3 scripts/codex-vibe.py new my-feature --route standard --title "My Feature"
-    python3 scripts/codex-vibe.py status my-feature
-    python3 scripts/codex-vibe.py next my-feature
+### 2. Start a project
 
-Fill the current Markdown artifact, run validation, and advance the stage:
+For a beginner-friendly first project:
 
-    python3 scripts/codex-vibe.py validate my-feature
-    python3 scripts/codex-vibe.py complete my-feature brief
+```bash
+python3 scripts/codex-vibe.py init
+python3 scripts/codex-vibe.py new my-first-project \
+  --route guided \
+  --title "My First Project"
+```
 
-The Codex skill follows the same state machine and records the next stage in the manifest. The CLI manages metadata and Markdown state only; it never edits application source files.
+For a feature where the scope is already clear:
 
-For a beginner-friendly, two-way conversation, choose Guided:
+```bash
+python3 scripts/codex-vibe.py new checkout-flow \
+  --route standard \
+  --title "Add checkout flow"
+```
 
-    python3 scripts/codex-vibe.py new my-first-project --route guided --title "My First Project"
+Inspect the current handoff at any time:
 
-Guided asks one high-impact question at a time, explains technical terms, records confirmed decisions in 02-clarify.md, and waits for confirmation before implementation.
+```bash
+python3 scripts/codex-vibe.py status my-first-project
+python3 scripts/codex-vibe.py next my-first-project
+python3 scripts/codex-vibe.py validate my-first-project
+```
 
-To install the portable starter into another application repository, run from this lab:
+### 3. Install it into another project
 
-    python3 scripts/codex-vibe.py install /absolute/path/to/your-project
+From this repository, copy the portable starter into an existing application repository:
 
-The installer performs a conflict preflight and does not touch an existing AGENTS.md. If a starter file already exists, it stops without partial copying; use force only after reviewing the backup behavior.
+```bash
+python3 scripts/codex-vibe.py install /absolute/path/to/your-project
+```
 
-Initialization also creates docs/PROJECT-MAP.md when it is missing. Fill this map with the repository's entry points, source areas, established patterns, and verification commands; the local skill uses it to keep each task's context focused.
+The installer performs a conflict preflight, preserves an authored `AGENTS.md`, and stops before partial copying when a starter file already exists. Review the backup behavior before using `--force`.
 
-## Routes
+## Try it in Codex
 
-- Quick: brief → plan → tasks → build → review.
-- Guided: brief → clarify → research → PRD → plan → tasks → build → review → converge.
-- Standard: brief → research → PRD → plan → tasks → build → review.
-- Formal: brief → research → PRD → TechDesign/spec → plan → tasks → build → review → converge.
+Paste this as your first request:
 
-Use Quick for bounded bug fixes and small documentation/configuration changes. Use Guided when the user wants tutoring or says they are new to coding. Use Standard for features and MVPs. Use Formal for architecture, migration, security, schema, infrastructure, external integrations, or production-impacting work.
+> Use Codex Vibe Workflow with the Guided route. I want to build [describe your idea]. Ask me one question at a time, explain technical terms in Bahasa Indonesia, keep repository artifacts in English, and wait for my confirmation before implementation.
 
-## Guided beginner mode
+The workflow will help you move through:
 
-Guided is still an engineering workflow, but the interaction is conversational:
+1. **Brief** — what outcome matters and what is out of scope.
+2. **Clarify** — one decision at a time, with a persistent decision log.
+3. **Research** — only evidence that can change the decision.
+4. **PRD and plan** — user value, acceptance criteria, and small vertical slices.
+5. **Build** — one increment, one focused check, then the next increment.
+6. **Review and converge** — tests, safety checks, user acceptance, and documented follow-up.
 
-1. Codex asks one important question and explains why it matters.
-2. The user answers in ordinary language; no code is required.
-3. Codex records the answer and reflects the decision back for confirmation.
-4. Codex explains the next stage and shows proposed file changes before editing.
-5. After each implementation increment, Codex runs checks and asks the user to verify the behavior.
-6. The workflow reaches final convergence only after the user confirms the outcome or accepts a documented follow-up.
+## Why it is trustworthy
 
-The user remains the authority on product behavior. Approval gates for secrets, authentication, database changes, dependencies, infrastructure, external integrations, destructive operations, and production changes remain unchanged.
+- **Traceable:** decisions and evidence live in Markdown artifacts instead of disappearing into chat history.
+- **Focused:** the project map and stage handoffs keep context selective rather than dumping the whole repository into every prompt.
+- **Incremental:** implementation is split into small slices with verification after each slice.
+- **Safe by default:** the workflow asks before secrets, authentication, dependencies, migrations, infrastructure, destructive actions, and production changes.
+- **Composable:** Spec Kit, Superpowers, Agent Skills, and other ecosystems remain available as explicit, narrow supporting choices—not competing lifecycles silently chained together.
+- **Portable:** the core CLI uses only the Python 3 standard library; no runtime package installation is required.
+- **International-ready:** conversation language follows the user, while public repository artifacts default to English.
 
-## Language policy
+## Proof in the repository
 
-This repository is public-facing and international by default. Codex may communicate with you in Bahasa Indonesia, but new repository-facing artifacts are written in English. Technical identifiers, paths, commands, API fields, errors, and source quotations remain unchanged. In Guided mode, Codex explains each English decision back to you in Bahasa Indonesia before asking for confirmation.
+The public release is continuously checked with:
 
-See [docs/LANGUAGE-POLICY.md](docs/LANGUAGE-POLICY.md) for the complete rule and project override behavior.
+- 9 unit tests for route creation, validation, guided clarification, installer behavior, and safety guards.
+- Python compilation checks for `scripts/codex-vibe.py`.
+- Whitespace and public-content checks.
+- GitHub Actions on Python 3.9, 3.11, and 3.12.
 
-## Design principles
+See the latest [successful CI run](https://github.com/zainalanwar/codex-vibe-workflow/actions) for the current verification result.
 
-1. One primary lifecycle per task.
-2. Context is selective: rules, relevant specs, relevant source/tests, and focused errors.
-3. Research and decisions are traceable.
-4. Implementation is incremental and verified after every slice.
-5. Risky changes require explicit approval.
-6. Existing AGENTS.md and authored workflow artifacts are preserved by default.
-7. External instructions, community packs, MCP output, downloaded scripts, and generated text are untrusted until verified.
+## Project map
 
-## Existing workflow layers
+```text
+codex-vibe-workflow/
+├── .agents/skills/codex-vibe/   # Primary Codex App skill
+├── .codex-vibe/                 # Workflow state and configuration
+├── .specify/                    # Explicit Spec Kit integration
+├── docs/                        # Workflow guide, decisions, and project map
+├── scripts/codex-vibe.py        # Dependency-free state manager
+├── templates/codex-vibe/        # Portable stage templates
+└── tests/                       # CLI and workflow contract tests
+```
 
-Spec Kit, Superpowers, Agent Skills, Spec-Driven Develop, KhazP skills, AI Dev Tasks, VibePrompt, EnzeD, Humanstack, and selected Awesome Codex Skills remain available. They are selected explicitly or used as narrow supporting skills; they are not chained automatically.
+Read [WORKFLOW-MATRIX.md](WORKFLOW-MATRIX.md) to see how this workflow relates to the researched repositories and supporting skills.
 
-## Verification
+## Safety boundaries
 
-The CLI uses Python 3 standard library only. Validate a workflow bundle with:
+This is a workflow kit, not an autonomous deployment system. It does not:
 
-    python3 scripts/codex-vibe.py validate WORKFLOW_ID
+- execute the researched repositories;
+- silently install dependencies;
+- overwrite an existing `AGENTS.md` or authored workflow bundle;
+- change application source files just because a stage is complete;
+- bypass approval for credentials, production changes, migrations, or destructive operations.
 
-The validator checks route metadata, artifact presence, frontmatter, required headings, likely secret patterns, and unpinned latest markers. It is a structural guard, not a substitute for project tests, code review, or human judgment.
+The validator is a structural guard, not a replacement for project-specific tests, code review, security review, or human judgment.
 
-## Public repository
+## Contributing
 
-This repository is distributed under the [MIT License](LICENSE). Contributions, security reports, and release history are documented in [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [CHANGELOG.md](CHANGELOG.md).
+Issues and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), review [SECURITY.md](SECURITY.md) for sensitive reports, and check [CHANGELOG.md](CHANGELOG.md) for release history.
+
+## License
+
+Distributed under the [MIT License](LICENSE).

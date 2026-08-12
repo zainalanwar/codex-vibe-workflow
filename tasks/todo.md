@@ -95,4 +95,4 @@
 
 - [x] Add roadmap, compatibility guide, code of conduct, issue templates, and release metadata.
 - [x] Expand CI with documentation and public-content checks.
-- [ ] Create a tagged release after all checks pass.
+- [x] Create a tagged release after all checks pass.

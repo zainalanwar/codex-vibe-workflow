@@ -47,8 +47,8 @@ jobs:
           test -f docs/COMPATIBILITY.md
           test -f CODE_OF_CONDUCT.md
           test -f ROADMAP.md
-          grep -q 'mermaid' README.md
-          grep -q 'validate --strict' README.md
+          git grep -q 'mermaid' -- README.md
+          git grep -q 'validate --strict' -- README.md
       - name: Check Markdown links and structure
         shell: bash
         run: |

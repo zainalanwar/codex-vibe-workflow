@@ -1,0 +1,17 @@
+changelog:
+  categories:
+    - title: Workflow and CLI
+      labels:
+        - enhancement
+        - bug
+    - title: Documentation and beginner experience
+      labels:
+        - beginner-experience
+        - documentation
+    - title: Maintenance
+      labels:
+        - dependencies
+        - chore
+    - title: Other changes
+      labels:
+        - "*"

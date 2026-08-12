@@ -460,10 +460,12 @@ def migrate_manifest(manifest: dict[str, Any]) -> tuple[dict[str, Any], bool]:
         migrated["capability_profile"] = "balanced-builder"
         changed = True
     if not isinstance(migrated.get("transition_history"), list) or not migrated["transition_history"]:
+        stages = migrated.get("stages")
+        first_stage = stages[0] if isinstance(stages, list) and stages else None
         migrated["transition_history"] = [
             {
                 "event": "created",
-                "stage": migrated.get("stages", [None])[0],
+                "stage": first_stage,
                 "at": migrated.get("created_at", now_iso()),
                 "profile": migrated["capability_profile"],
                 "migrated_from_schema": version,
@@ -624,12 +626,15 @@ def source_files(source: Path) -> list[Path]:
     )
 
 
-def safe_target(args: argparse.Namespace) -> Path:
+def safe_target(args: argparse.Namespace, *, create: bool = True) -> Path:
     target_input = Path(args.target).expanduser()
     if target_input.exists() and target_input.is_symlink():
         raise WorkflowError(f"Refusing to use a symlink as an installer target: {target_input}")
+    if not target_input.exists() and not create:
+        raise WorkflowError(f"Installer target does not exist: {target_input}")
     target = target_input.resolve()
-    target.mkdir(parents=True, exist_ok=True)
+    if create:
+        target.mkdir(parents=True, exist_ok=True)
     if not target.is_dir():
         raise WorkflowError(f"Installer target is not a directory: {target}")
     return target
@@ -734,7 +739,7 @@ def cmd_install(args: argparse.Namespace) -> int:
 
 
 def cmd_diff(args: argparse.Namespace) -> int:
-    target = safe_target(args)
+    target = safe_target(args, create=False)
     diff = install_diff(target)
     payload = {"target": str(target), **diff}
     if getattr(args, "json", False):
@@ -749,7 +754,7 @@ def cmd_diff(args: argparse.Namespace) -> int:
 
 
 def cmd_update(args: argparse.Namespace) -> int:
-    target = safe_target(args)
+    target = safe_target(args, create=False)
     diff = install_diff(target)
     if not args.force:
         payload = {"target": str(target), "dry_run": True, **diff}
@@ -1172,12 +1177,18 @@ def validate_bundle(
         issues.append(f"Unsupported workflow_version: {manifest.get('workflow_version')}")
     if only_stage is None:
         issues.extend(manifest_integrity_issues(manifest))
+    artifacts = manifest.get("artifacts")
+    if not isinstance(artifacts, dict):
+        return sorted(set(issues + ["Manifest artifacts must be an object."]))
     stages = [only_stage] if only_stage else expected_stages
     for stage in stages:
         if stage not in expected_stages:
             issues.append(f"Stage is not part of route: {stage}")
             continue
-        info = manifest.get("artifacts", {}).get(stage, {})
+        info = artifacts.get(stage, {})
+        if not isinstance(info, dict):
+            issues.append(f"{stage}: manifest artifact entry must be an object.")
+            continue
         relative_file = info.get("file")
         if relative_file != STAGE_FILES[stage]:
             issues.append(f"{stage}: artifact filename must be {STAGE_FILES[stage]}.")
@@ -1262,7 +1273,9 @@ def context_packet(root: Path, manifest: dict[str, Any], bundle: Path, *, includ
     if current:
         current_file = manifest["artifacts"][current]["file"]
         read_paths.append(str((WORKFLOW_DIR / bundle.name / current_file)))
-    read_paths.append(str(Path(".agents/skills/codex-vibe/SKILL.md")))
+    skill_path = Path(".agents/skills/codex-vibe/SKILL.md")
+    if (root / skill_path).exists():
+        read_paths.append(str(skill_path))
     language = config.get("language_policy", {})
     behavior = [
         f"Use the {profile_info['label']} capability profile: {profile_info['description']}",
@@ -1281,6 +1294,8 @@ def context_packet(root: Path, manifest: dict[str, Any], bundle: Path, *, includ
         )
     if profile == "no-tools":
         behavior.append("Do not claim that commands, tools, tests, or external changes were executed.")
+    if skill_path not in [Path(path) for path in read_paths]:
+        behavior.append("The project-local skill is not installed; follow this context packet and the workflow artifacts directly.")
     prompt_lines = [
         "You are continuing the Codex Vibe Workflow.",
         "",
@@ -1471,7 +1486,7 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     init = subparsers.add_parser("init", help="Initialize workflow state without touching authored rules")
-    init.add_argument("--force", action="store_true", help="Back up and recreate only .codex-vibe/config.json")
+    init.add_argument("--force", action="store_true", help="Back up and repair .codex-vibe/config.json while preserving authored keys")
     init.set_defaults(handler=cmd_init)
 
     install = subparsers.add_parser(

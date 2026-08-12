@@ -26,3 +26,32 @@ jobs:
         run: python -m py_compile scripts/codex-vibe.py
       - name: Check whitespace
         run: git diff --check
+
+  quality:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Check public-content safety
+        shell: bash
+        run: |
+          if git grep -nE '/Users/|/private/var/|/tmp/|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}' -- ':!tests/test_codex_vibe.py' ':!DEEP-RESEARCH-10-REPOS.md'; then
+            echo 'Public-content safety scan failed.'
+            exit 1
+          fi
+      - name: Check required public docs
+        run: |
+          test -f START-HERE.md
+          test -f docs/CAPABILITIES.md
+          test -f docs/COMPATIBILITY.md
+          test -f CODE_OF_CONDUCT.md
+          test -f ROADMAP.md
+          grep -q 'mermaid' README.md
+          grep -q 'validate --strict' README.md
+      - name: Check Markdown links and structure
+        shell: bash
+        run: |
+          for path in README.md START-HERE.md docs/CAPABILITIES.md docs/COMPATIBILITY.md CONTRIBUTING.md SECURITY.md; do
+            test -s "$path"
+          done

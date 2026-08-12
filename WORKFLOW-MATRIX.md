@@ -4,7 +4,7 @@ The local default is Codex Vibe Workflow. Other workflows remain installed as ex
 
 | Layer | Installed as | Entry point | Role |
 |---|---|---|---|
-| Codex Vibe Workflow | Project-local skill + standard-library CLI | codex-vibe; scripts/codex-vibe.py | Default route selection, artifact state, context discipline, incremental build, review |
+| Codex Vibe Workflow | Project-local skill + standard-library CLI | codex-vibe; scripts/codex-vibe.py | Default route selection, capability profile, artifact state, context packets, incremental build, review |
 | GitHub Spec Kit | Project-local Codex skills | speckit-* | Explicit formal specification, plan, tasks, implement, converge |
 | Superpowers | Codex plugin | superpowers | Explicit interactive brainstorming, TDD, review, branch completion |
 | Agent Skills | Codex plugin | agent-skills or named skill | Focused production engineering capabilities |
@@ -26,3 +26,5 @@ The local default is Codex Vibe Workflow. Other workflows remain installed as ex
 - Standard feature work should produce research, requirements, a plan, and verification evidence.
 - Formal/high-risk work may hand off to Spec Kit, but the handoff must be explicit and recorded in the workflow bundle.
 - A task uses one primary lifecycle. Supporting skills must not create a second plan or state machine.
+- Capability profiles (`beginner-coach`, `fast-iteration`, `balanced-builder`, `deep-review`, `no-tools`) adjust interaction and verification behavior without binding the workflow to a model name.
+- `prompt` and `resume` are continuity helpers for Codex sessions; they do not create a second lifecycle.

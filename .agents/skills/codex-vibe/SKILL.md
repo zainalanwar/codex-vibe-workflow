@@ -18,6 +18,8 @@ $ARGUMENTS
 
 Always inspect the request before choosing a route. If it is empty, ask the user for the intended outcome in one concise question.
 
+If the user is unsure how to begin, point them to `START-HERE.md` and use the `beginner-coach` capability profile. The workflow is designed to be usable from a natural-language Codex App conversation; the CLI is a state and verification helper, not a prerequisite for asking questions.
+
 ## Language policy
 
 This repository targets an international GitHub audience. Keep the conversation in the user's preferred language, but write repository-facing artifacts in English by default. Follow an explicit application language policy when one exists.
@@ -34,6 +36,16 @@ This repository targets an international GitHub audience. Keep the conversation 
 Choose the smallest route that can safely produce the requested outcome:
 
 If the user says they are a beginner, do not understand coding, wants a tutor, or asks for a back-and-forth process, choose Guided unless they explicitly request another route.
+
+Choose a capability profile independently from the route. Profiles describe behavior rather than model names:
+
+- `beginner-coach`: one question at a time, plain-language explanations, and high confirmation discipline.
+- `fast-iteration`: concise context and focused checks for clear low-risk work.
+- `balanced-builder`: default balance for features and MVPs.
+- `deep-review`: deeper evidence, risks, and completion checks for high-impact changes.
+- `no-tools`: artifact and manual-instruction mode; never claim a command or external change ran.
+
+Use the project's `default_profile` unless the user asks for another profile. See `docs/CAPABILITIES.md`.
 
 ### Quick
 
@@ -96,6 +108,14 @@ From the project root:
    python3 scripts/codex-vibe.py new WORKFLOW_ID --route ROUTE --title "TITLE"
 
 5. Use status and next before each stage. The CLI manages metadata only; it never edits application files.
+
+For a new Codex session, use the continuity helpers before reading unrelated context:
+
+   python3 scripts/codex-vibe.py doctor
+   python3 scripts/codex-vibe.py resume WORKFLOW_ID
+   python3 scripts/codex-vibe.py prompt WORKFLOW_ID
+
+Use `prompt --include-artifact` only when the current artifact itself is small enough to include in the context packet.
 
 If this repository is an application rather than the workflow lab, copy the starter files and update them for the application instead of modifying an unrelated workflow lab.
 
@@ -197,19 +217,37 @@ Pause for explicit user approval before making changes involving:
 - New dependencies, downloaded scripts, community packs, MCP servers, or external integrations.
 - Destructive file operations, force push, merge, release, or public communication.
 
+Installing or updating the portable starter is also an explicit file mutation. Run `diff` first and use `install`/`update --force` only after reviewing the affected paths. The installer never edits an existing `AGENTS.md` automatically.
+
 Use the smallest safe alternative when approval is not available. Never assume a sandbox, redaction proxy, telemetry toggle, or agent permission mode makes a risky action safe.
 
 ## Completion
 
 Before reporting completion:
 
-1. Run validate for the workflow bundle:
+1. Run structural validation and then strict validation for the active bundle:
 
    python3 scripts/codex-vibe.py validate WORKFLOW_ID
+   python3 scripts/codex-vibe.py validate WORKFLOW_ID --strict
 
-2. Complete the current stage only after its artifact and checks are truthful:
+2. Complete the current stage only after its artifact contains meaningful evidence and its checks are truthful:
 
    python3 scripts/codex-vibe.py complete WORKFLOW_ID STAGE
 
-3. Confirm the manifest status, changed files, tests/checks, remaining follow-ups, and any approval still needed.
-4. Report the workflow bundle path so the next session can resume without reconstructing context from conversation history.
+3. Confirm the manifest status and transition history:
+
+   python3 scripts/codex-vibe.py status WORKFLOW_ID
+   python3 scripts/codex-vibe.py resume WORKFLOW_ID
+
+4. Confirm changed files, tests/checks, remaining follow-ups, and any approval still needed.
+5. Report the workflow bundle path so the next session can resume without reconstructing context from conversation history.
+
+## CLI continuity and state contract
+
+The CLI supports `version`, `doctor`, `profiles`, `status`, `next`, `prompt`, `resume`, `validate`, `complete`, `diff`, `install`, and `update`. Commands that inspect state are read-only; mutating commands are explicit and preserve backups where replacement is required.
+
+- `validate` checks route structure, frontmatter, required headings, secrets, and unpinned dependency markers.
+- `validate --strict` additionally rejects unresolved template prompts and empty evidence sections.
+- `complete` always applies the strict gate to the current stage and records a transition event.
+- Schema v1 configs/manifests are normalized without dropping authored keys; `init` writes a timestamped config backup when it persists a migration.
+- JSON output is available for automation with `--json` on inspection and context commands.

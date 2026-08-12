@@ -34,3 +34,9 @@ This folder is a workflow laboratory, not an application. The default lifecycle 
 9. Do not run source-repository scripts, install dependencies, or copy a project template into this lab without an explicit request. The lab is for workflow validation only.
 
 10. Keep generated experiments under experiments/ and do not modify sibling repositories.
+
+11. For a new Codex session, use `doctor`, `resume`, and `prompt` to load focused context. Do not paste the whole repository when the active bundle and project map identify a smaller set of files.
+
+12. Treat `validate --strict` and `complete` as evidence gates. A stage may remain a draft, but it must not be marked complete while its required sections still contain template prompts or unsupported claims.
+
+13. Use `diff` before installer mutations and `update --force` only after reviewing the paths. Timestamped backups are expected for replaced starter files; symlinked destinations are unsafe and must be rejected.

@@ -20,7 +20,11 @@ Thank you for helping improve this Codex App workflow kit.
 python3 -m unittest discover -s tests -v
 python3 -m py_compile scripts/codex-vibe.py
 git diff --check
+python3 scripts/codex-vibe.py version
+python3 scripts/codex-vibe.py doctor
 ```
+
+For workflow artifacts, also run `validate WORKFLOW_ID --strict` before completing a stage. Use `prompt` and `resume` to verify that a fresh Codex session can recover the intended context.
 
 ## Pull requests
 

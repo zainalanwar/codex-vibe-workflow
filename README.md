@@ -9,6 +9,7 @@
   <a href="https://github.com/zainalanwar/codex-vibe-workflow/actions/workflows/ci.yml"><img src="https://github.com/zainalanwar/codex-vibe-workflow/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
   <a href="https://github.com/zainalanwar/codex-vibe-workflow/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square" alt="MIT License"></a>
   <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.9%E2%80%933.12-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9 through 3.12"></a>
+  <a href="https://github.com/zainalanwar/codex-vibe-workflow/releases"><img src="https://img.shields.io/badge/release-0.2.0-8250df?style=flat-square" alt="Release 0.2.0"></a>
   <a href="https://github.com/zainalanwar/codex-vibe-workflow/stargazers"><img src="https://img.shields.io/github/stars/zainalanwar/codex-vibe-workflow?style=flat-square" alt="GitHub stars"></a>
 </p>
 
@@ -83,6 +84,27 @@ flowchart TD
 
 In Guided mode, you can speak Bahasa Indonesia while repository-facing artifacts remain English-first for international contributors. Technical identifiers, paths, commands, errors, URLs, and source quotations are preserved exactly.
 
+## Capability profiles
+
+Profiles describe how Codex should behave; they are intentionally independent from model names:
+
+- `beginner-coach` — one question at a time, plain-language explanations, and high confirmation discipline.
+- `fast-iteration` — concise context and focused checks for low-risk work.
+- `balanced-builder` — the default balance for features and MVPs.
+- `deep-review` — deeper evidence and risk analysis for high-impact changes.
+- `no-tools` — artifact and manual-instruction mode without claiming execution.
+
+Choose one when creating a workflow:
+
+```bash
+python3 scripts/codex-vibe.py new my-first-project \
+  --route guided \
+  --profile beginner-coach \
+  --title "My First Project"
+```
+
+See [docs/CAPABILITIES.md](docs/CAPABILITIES.md) for the compatibility contract.
+
 ## Quick start
 
 ### 1. Clone the workflow kit
@@ -131,6 +153,16 @@ python3 scripts/codex-vibe.py install /absolute/path/to/your-project
 
 The installer performs a conflict preflight, preserves an authored `AGENTS.md`, and stops before partial copying when a starter file already exists. Review the backup behavior before using `--force`.
 
+Check an installation and continue from a fresh Codex session:
+
+```bash
+python3 scripts/codex-vibe.py doctor
+python3 scripts/codex-vibe.py resume my-first-project
+python3 scripts/codex-vibe.py prompt my-first-project
+```
+
+`validate` checks structure. `validate --strict` also rejects unresolved template prompts and empty evidence sections; `complete` always uses this strict gate for the current stage.
+
 ## Try it in Codex
 
 Paste this as your first request:
@@ -160,7 +192,7 @@ The workflow will help you move through:
 
 The public release is continuously checked with:
 
-- 9 unit tests for route creation, validation, guided clarification, installer behavior, and safety guards.
+- 13 unit tests for route creation, strict validation, guided clarification, installer updates, state migration, context packets, and safety guards.
 - Python compilation checks for `scripts/codex-vibe.py`.
 - Whitespace and public-content checks.
 - GitHub Actions on Python 3.9, 3.11, and 3.12.
@@ -182,6 +214,8 @@ codex-vibe-workflow/
 
 Read [WORKFLOW-MATRIX.md](WORKFLOW-MATRIX.md) to see how this workflow relates to the researched repositories and supporting skills.
 
+New users can follow [START-HERE.md](START-HERE.md). The worked [first Guided project](examples/first-guided-project/) shows how ordinary-language decisions become durable workflow artifacts. Supported runtime and migration behavior are documented in [COMPATIBILITY.md](docs/COMPATIBILITY.md).
+
 ## Safety boundaries
 
 This is a workflow kit, not an autonomous deployment system. It does not:
@@ -193,6 +227,8 @@ This is a workflow kit, not an autonomous deployment system. It does not:
 - bypass approval for credentials, production changes, migrations, or destructive operations.
 
 The validator is a structural guard, not a replacement for project-specific tests, code review, security review, or human judgment.
+
+Use `diff` before installing an update. `update --force` is the explicit mutation path and creates timestamped backups for replaced starter files. Symlinked destinations are rejected. Schema v1 state is migrated without dropping custom keys, and JSON output is available for automation.
 
 ## Contributing
 

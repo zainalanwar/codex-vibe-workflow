@@ -37,6 +37,10 @@ The initializer also creates `docs/PROJECT-MAP.md`. Keep that map concise: it po
 
 Repository language policy is documented in `docs/LANGUAGE-POLICY.md`: conversation follows the user's preference, while repository-facing artifacts default to English for international collaboration.
 
+Start with [START-HERE.md](../START-HERE.md) if this is your first project. The `doctor` command checks the local installation, while `prompt` and `resume` create a focused handoff for a new Codex session.
+
+Capability profiles are behavioral contracts rather than model names. Choose `beginner-coach`, `fast-iteration`, `balanced-builder`, `deep-review`, or `no-tools` according to the interaction and verification depth you need. See [CAPABILITIES.md](CAPABILITIES.md).
+
 ## Portable installation
 
 From the lab root, install the engine, templates, local skill, and guide into an application repository:
@@ -44,6 +48,13 @@ From the lab root, install the engine, templates, local skill, and guide into an
     python3 scripts/codex-vibe.py install /absolute/path/to/project
 
 The installer preflights every destination before copying. Existing authored files, especially AGENTS.md and workflow bundles, are never overwritten by default.
+
+Preview and update an existing installation explicitly:
+
+    python3 scripts/codex-vibe.py diff /absolute/path/to/project
+    python3 scripts/codex-vibe.py update /absolute/path/to/project --force
+
+Replaced files receive timestamped backups. Symlinked destinations are rejected so an update cannot escape the target directory.
 
 ## Stage economics
 
@@ -90,6 +101,9 @@ Use for high-risk or architecture-changing work. TechDesign or an explicit Spec 
 - Record decisions once in the bundle and link to them; do not repeat the same context in every prompt.
 - Keep `docs/PROJECT-MAP.md` current when paths, ownership, or verification commands change.
 - Run the focused check after each increment instead of waiting until the end.
+- Use `python3 scripts/codex-vibe.py prompt WORKFLOW_ID` to generate a bounded Codex context packet instead of pasting the entire repository.
+- Use `python3 scripts/codex-vibe.py validate WORKFLOW_ID --strict` before completing a stage; strict validation rejects unresolved template prompts and empty evidence sections.
+- Use `python3 scripts/codex-vibe.py status WORKFLOW_ID --json` or `resume WORKFLOW_ID --json` when another tool needs deterministic state.
 
 ## Safety gates
 

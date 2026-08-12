@@ -101,6 +101,53 @@ The workflow will be called Codex Vibe Workflow and will be invoked through one 
 - Whether a future real application should use docs/workflows or a project-specific directory alias.
 - Whether users prefer Indonesian or English artifact templates; v1 will use English headings with concise Indonesian guidance.
 
+## Change Plan: End-to-End Improvement Release
+
+### Overview
+
+Implement the approved improvement roadmap as a compatibility-preserving release: remove beginner activation friction, make completion claims evidence-based, provide Codex context continuity, make installation/upgrades safer, and mature the public repository for contributors.
+
+### Design Principles
+
+1. Keep one primary lifecycle and make supporting capabilities explicit.
+2. Preserve existing route names, artifact filenames, and schema version compatibility where possible.
+3. Treat drafts and completed artifacts differently: drafts may be incomplete, completed stages require meaningful evidence.
+4. Prefer dependency-free, deterministic tooling so the workflow remains portable in Codex App and CLI environments.
+5. Make model behavior capability-aware without coupling the workflow to unstable model names.
+6. Make every new command read-only unless its mutation is explicit and previewable.
+
+### Ordered Slices
+
+1. **Activation foundation:** add `START-HERE.md`, worked Guided example, `doctor`, clearer CLI help/errors, and a beginner onboarding prompt.
+2. **Trust gates:** add strict content validation, per-stage completion gates, manifest/frontmatter consistency checks, transition history, and safe path handling.
+3. **Codex continuity:** add `prompt`, `resume`, `--json` output, and capability profiles for beginner, fast, balanced, deep-review, and no-tools operation.
+4. **Distribution lifecycle:** add workflow version metadata, schema migration support, `version`, `diff`, and `update` with preflight/backup behavior.
+5. **Open-source maturity:** add examples, roadmap, compatibility guide, code of conduct, issue forms/templates, release metadata, expanded tests, documentation checks, and a tagged release.
+6. **Final audit:** run local and remote checks, review the diff on correctness/readability/security/performance, and verify the public release.
+
+### Acceptance Criteria
+
+- A beginner can follow `START-HERE.md` and create a Guided workflow without knowing project internals.
+- `validate` remains backward-compatible; `validate --strict` catches unresolved placeholders and empty required sections.
+- `complete` refuses strict-gated stages until meaningful evidence exists, while preserving draft editing.
+- Manifest transitions are recorded and status/frontmatter cannot silently diverge.
+- `prompt` and `resume` produce a focused context packet in human-readable and JSON forms.
+- `doctor` reports actionable environment and repository problems without changing files.
+- Installer update/diff operations have conflict preflight and backup/rollback guidance.
+- CI covers behavior, compile checks, documentation/path safety, and security patterns.
+- Public docs explain supported Python versions, Codex App usage, CLI usage, capabilities, compatibility, and contribution paths.
+- The public repository remains clean, the release tag points to a passing commit, and no credentials or local paths are published.
+
+### Risks and Mitigations
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Strict validation blocks existing drafts | Medium | Keep `validate` structural and make strict checks explicit; only completion uses strict gates. |
+| Schema changes break initialized projects | High | Add a small migration path and preserve unknown config keys. |
+| Installer update overwrites team-owned files | High | Preflight, preview, explicit force, timestamped backups, and never modify `AGENTS.md` automatically. |
+| Capability profiles become model-specific | Medium | Use behavioral profiles, not model names; allow project override. |
+| Documentation claims drift from implementation | Medium | Add command smoke tests and CI documentation checks. |
+
 ## Change Plan: Guided Beginner Route
 
 ### Overview

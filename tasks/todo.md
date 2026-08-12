@@ -63,3 +63,35 @@
 - [x] Document clone/install usage from GitHub.
 - [x] Run release checks and scan for credentials/local paths.
 - [x] Create the public repository and push the release branch.
+
+## Phase 9 — End-to-end improvement release
+
+### Activation foundation
+
+- [ ] Add `START-HERE.md` with Codex App, CLI, and install paths.
+- [ ] Add a complete beginner Guided example and copy-ready opening prompt.
+- [ ] Add `doctor` command and actionable command help/error messages.
+
+### Trust gates and state integrity
+
+- [ ] Add strict content validation and meaningful per-stage completion gates.
+- [ ] Validate manifest/frontmatter consistency and preserve transition history.
+- [ ] Harden installer path handling, symlink behavior, and timestamped backups.
+
+### Codex continuity
+
+- [ ] Add `prompt` and `resume` commands with human-readable and JSON output.
+- [ ] Add capability profiles and project-level overrides.
+- [ ] Add tests for context packet completeness and deterministic output.
+
+### Distribution lifecycle
+
+- [ ] Add workflow version metadata and schema migration support.
+- [ ] Add `version`, `diff`, and safe `update` commands.
+- [ ] Document upgrade, rollback, and AGENTS.md integration behavior.
+
+### Open-source maturity
+
+- [ ] Add roadmap, compatibility guide, code of conduct, issue templates, and release metadata.
+- [ ] Expand CI with documentation and public-content checks.
+- [ ] Create a tagged release after all checks pass.

@@ -311,6 +311,77 @@ class CodexVibeCliTests(unittest.TestCase):
         self.assertIn("beginner-coach", names)
         self.assertIn("no-tools", names)
 
+    def test_init_json_is_machine_readable_and_idempotent(self):
+        first = self.run_cli("init", "--json")
+        self.assertEqual(first.returncode, 0)
+        first_data = json.loads(first.stdout)
+        self.assertEqual(first_data["schema_version"], 2)
+        second = self.run_cli("init", "--json")
+        self.assertEqual(second.returncode, 0)
+        self.assertEqual(json.loads(second.stdout)["config"], first_data["config"])
+
+    def test_installer_rejects_symlinked_destination(self):
+        self.assertEqual(self.run_cli("init").returncode, 0)
+        target = self.project / "target"
+        target.mkdir()
+        outside = self.project / "outside"
+        outside.mkdir()
+        (target / "docs").symlink_to(outside, target_is_directory=True)
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), "install", str(target)],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("symlink", result.stderr.lower())
+
+    def test_no_tools_profile_is_explicit_in_context_packet(self):
+        self.assertEqual(self.run_cli("init").returncode, 0)
+        created = self.run_cli("new", "manual-case", "--profile", "no-tools", "--route", "quick")
+        self.assertEqual(created.returncode, 0)
+        prompt = self.run_cli("prompt", "manual-case", "--json")
+        self.assertEqual(prompt.returncode, 0)
+        data = json.loads(prompt.stdout)
+        self.assertEqual(data["capability_profile"], "no-tools")
+        self.assertIn("Do not claim", data["prompt"])
+
+    def test_uninstall_is_previewable_and_reversible(self):
+        target = self.project / "target"
+        target.mkdir()
+        installed = subprocess.run(
+            [sys.executable, str(SCRIPT), "install", str(target)],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(installed.returncode, 0, installed.stdout + installed.stderr)
+        preview = subprocess.run(
+            [sys.executable, str(SCRIPT), "uninstall", str(target), "--json"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(preview.returncode, 0)
+        self.assertTrue(json.loads(preview.stdout)["dry_run"])
+        removed = subprocess.run(
+            [sys.executable, str(SCRIPT), "uninstall", str(target), "--force", "--json"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(removed.returncode, 0, removed.stdout + removed.stderr)
+        removed_data = json.loads(removed.stdout)
+        self.assertGreater(removed_data["count"], 0)
+        self.assertTrue(Path(removed_data["backup_location"]).exists())
+        self.assertFalse((target / "scripts" / "codex-vibe.py").exists())
+
+    def test_agents_snippet_is_read_only(self):
+        result = self.run_cli("agents-snippet")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("Codex Vibe Workflow routing", result.stdout)
+        self.assertFalse((self.project / "AGENTS.md").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

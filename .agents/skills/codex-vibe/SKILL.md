@@ -217,7 +217,7 @@ Pause for explicit user approval before making changes involving:
 - New dependencies, downloaded scripts, community packs, MCP servers, or external integrations.
 - Destructive file operations, force push, merge, release, or public communication.
 
-Installing or updating the portable starter is also an explicit file mutation. Run `diff` first and use `install`/`update --force` only after reviewing the affected paths. The installer never edits an existing `AGENTS.md` automatically.
+Installing, updating, or uninstalling the portable starter is also an explicit file mutation. Run `diff` first and use `install`/`update --force` only after reviewing the affected paths. `uninstall --force` moves files to a timestamped recovery folder rather than deleting them. The installer never edits an existing `AGENTS.md` automatically; use `agents-snippet` to generate a reviewable routing block.
 
 Use the smallest safe alternative when approval is not available. Never assume a sandbox, redaction proxy, telemetry toggle, or agent permission mode makes a risky action safe.
 
@@ -244,7 +244,7 @@ Before reporting completion:
 
 ## CLI continuity and state contract
 
-The CLI supports `version`, `doctor`, `profiles`, `status`, `next`, `prompt`, `resume`, `validate`, `complete`, `diff`, `install`, and `update`. Commands that inspect state are read-only; mutating commands are explicit and preserve backups where replacement is required.
+The CLI supports `version`, `doctor`, `profiles`, `agents-snippet`, `status`, `next`, `prompt`, `resume`, `validate`, `complete`, `diff`, `install`, `update`, and `uninstall`. Commands that inspect state are read-only; mutating commands are explicit and preserve backups or recovery folders where replacement/removal is required.
 
 - `validate` checks route structure, frontmatter, required headings, secrets, and unpinned dependency markers.
 - `validate --strict` additionally rejects unresolved template prompts and empty evidence sections.

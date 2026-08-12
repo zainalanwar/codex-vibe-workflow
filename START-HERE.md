@@ -56,7 +56,7 @@ python3 scripts/codex-vibe.py diff /absolute/path/to/your-project
 python3 scripts/codex-vibe.py install /absolute/path/to/your-project
 ```
 
-The installer never overwrites an existing `AGENTS.md` or authored workflow bundle. If you later want to update an installation, preview first and then explicitly apply:
+The installer never overwrites an existing `AGENTS.md` or authored workflow bundle. Unchanged starter files are safe to re-run; modified workflow-owned files require explicit review. If you later want to update an installation, preview first and then explicitly apply:
 
 ```bash
 python3 scripts/codex-vibe.py diff /absolute/path/to/your-project
@@ -64,6 +64,19 @@ python3 scripts/codex-vibe.py update /absolute/path/to/your-project --force
 ```
 
 Replaced starter files receive timestamped backups. Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing shared templates or the state contract.
+
+To remove only the portable starter files without deleting authored workflow state, preview first. `--force` moves files into a timestamped recovery folder instead of deleting them:
+
+```bash
+python3 scripts/codex-vibe.py uninstall /absolute/path/to/your-project
+python3 scripts/codex-vibe.py uninstall /absolute/path/to/your-project --force
+```
+
+If a project needs routing guidance, print a snippet for review and paste it into its existing `AGENTS.md`; the command never edits that file automatically:
+
+```bash
+python3 scripts/codex-vibe.py agents-snippet
+```
 
 ## Which route should I choose?
 

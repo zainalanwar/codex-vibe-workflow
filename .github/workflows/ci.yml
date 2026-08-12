@@ -36,7 +36,7 @@ jobs:
       - name: Check public-content safety
         shell: bash
         run: |
-          if git grep -nE '/Users/|/private/var/|/tmp/|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}' -- ':!tests/test_codex_vibe.py' ':!DEEP-RESEARCH-10-REPOS.md'; then
+          if git grep -nE '/Users/|/private/var/|/tmp/|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}' -- ':!tests/test_codex_vibe.py' ':!DEEP-RESEARCH-10-REPOS.md' ':!.github/workflows/ci.yml'; then
             echo 'Public-content safety scan failed.'
             exit 1
           fi

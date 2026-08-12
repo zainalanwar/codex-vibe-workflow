@@ -47,7 +47,7 @@ From the lab root, install the engine, templates, local skill, and guide into an
 
     python3 scripts/codex-vibe.py install /absolute/path/to/project
 
-The installer preflights every destination before copying. Existing authored files, especially AGENTS.md and workflow bundles, are never overwritten by default.
+The installer preflights every destination before copying. Unchanged files are idempotent; modified workflow-owned files require explicit force. Existing authored files, especially AGENTS.md and workflow bundles, are never overwritten by default.
 
 Preview and update an existing installation explicitly:
 
@@ -55,6 +55,8 @@ Preview and update an existing installation explicitly:
     python3 scripts/codex-vibe.py update /absolute/path/to/project --force
 
 Replaced files receive timestamped backups. Symlinked destinations are rejected so an update cannot escape the target directory.
+
+Use `uninstall` only when the starter itself should be removed. It previews first and, with `--force`, moves matching or modified starter files into `.codex-vibe/removed/<timestamp>/`; it does not delete authored workflow bundles or `AGENTS.md`. Use `agents-snippet` to generate routing text for manual review.
 
 ## Stage economics
 

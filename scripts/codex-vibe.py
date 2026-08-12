@@ -9,7 +9,6 @@ files by default.
 from __future__ import annotations
 
 import argparse
-import difflib
 import json
 import os
 import platform
@@ -67,6 +66,18 @@ CAPABILITY_PROFILES: dict[str, dict[str, Any]] = {
         "review_depth": "manual",
     },
 }
+
+AGENTS_SNIPPET = """# Codex Vibe Workflow routing
+
+When a request does not name another lifecycle, use the local Codex Vibe Workflow and choose the smallest safe route:
+
+- Quick: brief → plan → tasks → build → review.
+- Guided: brief → clarify → research → PRD → plan → tasks → build → review → converge.
+- Standard: brief → research → PRD → plan → tasks → build → review.
+- Formal: brief → research → PRD → TechDesign/spec → plan → tasks → build → review → converge.
+
+If the user is a beginner or asks for tutoring, choose Guided and ask one question at a time. Use `doctor`, `resume`, and `prompt` to recover focused context. Do not silently chain another lifecycle or bypass approval gates.
+"""
 
 ROUTES: dict[str, list[str]] = {
     "quick": ["brief", "plan", "tasks", "build", "review"],
@@ -534,9 +545,12 @@ def route_stages(route: str) -> list[str]:
 
 def cmd_init(args: argparse.Namespace) -> int:
     root = project_root(args)
-    quiet = getattr(args, "quiet", False)
+    as_json = getattr(args, "json", False)
+    quiet = getattr(args, "quiet", False) or as_json
     state = root / STATE_DIR
     workflows = root / WORKFLOW_DIR
+    if state.is_symlink() or workflows.is_symlink():
+        raise WorkflowError("Refusing to initialize through a symlinked workflow state directory.")
     state.mkdir(parents=True, exist_ok=True)
     workflows.mkdir(parents=True, exist_ok=True)
     project_map = root / PROJECT_MAP_PATH
@@ -564,7 +578,8 @@ def cmd_init(args: argparse.Namespace) -> int:
             if not quiet:
                 print(f"Already initialized: {path}")
             config = migrated
-            return 0
+            if not as_json:
+                return 0
     else:
         config = default_config()
         write_json(path, config)
@@ -580,6 +595,21 @@ def cmd_init(args: argparse.Namespace) -> int:
         )
     keep = workflows / ".gitkeep"
     keep.touch(exist_ok=True)
+    if as_json:
+        emit(
+            {
+                "workflow": WORKFLOW_NAME,
+                "workflow_version": WORKFLOW_VERSION,
+                "schema_version": SCHEMA_VERSION,
+                "root": str(root),
+                "config": str(path),
+                "project_map": str(project_map),
+                "default_route": config.get("default_route", "standard"),
+                "default_profile": config.get("default_profile", "balanced-builder"),
+            },
+            as_json=True,
+        )
+        return 0
     if not quiet:
         print(f"Initialized {WORKFLOW_NAME} in {root}")
         print(f"Version: {WORKFLOW_VERSION}")
@@ -612,6 +642,10 @@ def install_sources() -> list[tuple[Path, Path]]:
             source_root / "docs" / "CAPABILITIES.md",
             Path("docs/CAPABILITIES.md"),
         ),
+        (
+            source_root / "docs" / "COMPATIBILITY.md",
+            Path("docs/COMPATIBILITY.md"),
+        ),
         (source_root / "START-HERE.md", Path("START-HERE.md")),
     ]
 
@@ -641,14 +675,16 @@ def safe_target(args: argparse.Namespace, *, create: bool = True) -> Path:
 
 
 def safe_destination(target: Path, destination: Path) -> None:
-    if not path_is_within(destination, target):
-        raise WorkflowError(f"Installer destination escapes target: {destination}")
     relative = destination.relative_to(target)
     current = target
     for part in relative.parts[:-1]:
         current = current / part
         if current.is_symlink():
             raise WorkflowError(f"Refusing to traverse symlinked installer directory: {current}")
+    if destination.is_symlink():
+        raise WorkflowError(f"Refusing to overwrite symlinked installer destination: {destination}")
+    if not path_is_within(destination, target):
+        raise WorkflowError(f"Installer destination escapes target: {destination}")
 
 
 def install_entries() -> list[tuple[Path, Path]]:
@@ -773,6 +809,66 @@ def cmd_update(args: argparse.Namespace) -> int:
     else:
         print(f"Updated {len(result['copied'])} Codex Vibe Workflow files in {target}")
         print("Existing AGENTS.md and authored workflow bundles were not changed.")
+    return 0
+
+
+def cmd_uninstall(args: argparse.Namespace) -> int:
+    target = safe_target(args, create=False)
+    removable: list[str] = []
+    modified: list[str] = []
+    conflicts: list[str] = []
+    entries = install_entries()
+    for source, relative_destination in entries:
+        destination = target / relative_destination
+        safe_destination(target, destination)
+        if not destination.exists():
+            continue
+        if not destination.is_file():
+            conflicts.append(f"{relative_destination} (not a regular file)")
+            continue
+        if destination.read_bytes() == source.read_bytes():
+            removable.append(str(relative_destination))
+        else:
+            modified.append(str(relative_destination))
+    if conflicts:
+        lines = "\n".join(f"- {item}" for item in conflicts)
+        raise WorkflowError("Unsafe uninstall conflicts; no files were changed:\n" + lines)
+    if not args.force:
+        payload = {
+            "target": str(target),
+            "dry_run": True,
+            "removable": sorted(removable),
+            "modified": sorted(modified),
+            "backup_location": ".codex-vibe/removed/<timestamp>/",
+        }
+        if getattr(args, "json", False):
+            emit(payload, as_json=True)
+        else:
+            print("Dry run only. Matching starter files would be moved to a timestamped recovery folder.")
+            print(f"Removable unchanged files: {len(removable)}")
+            print(f"Modified files requiring --force: {len(modified)}")
+        return 0
+    backup_root = target / STATE_DIR / "removed" / timestamp_slug()
+    moved: list[str] = []
+    for relative in removable + modified:
+        source_path = target / relative
+        safe_destination(target, source_path)
+        destination = backup_root / relative
+        safe_destination(target, destination)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(source_path), str(destination))
+        moved.append(relative)
+    payload = {
+        "target": str(target),
+        "moved": sorted(moved),
+        "count": len(moved),
+        "backup_location": str(backup_root),
+    }
+    if getattr(args, "json", False):
+        emit(payload, as_json=True)
+    else:
+        print(f"Moved {len(moved)} workflow starter files to {backup_root}")
+        print("No AGENTS.md or authored workflow bundle was removed.")
     return 0
 
 
@@ -1401,6 +1497,15 @@ def cmd_profiles(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_agents_snippet(args: argparse.Namespace) -> int:
+    payload = {"snippet": AGENTS_SNIPPET}
+    if getattr(args, "json", False):
+        emit(payload, as_json=True)
+    else:
+        print(AGENTS_SNIPPET.rstrip())
+    return 0
+
+
 def cmd_version(args: argparse.Namespace) -> int:
     payload = {
         "workflow": WORKFLOW_NAME,
@@ -1487,6 +1592,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     init = subparsers.add_parser("init", help="Initialize workflow state without touching authored rules")
     init.add_argument("--force", action="store_true", help="Back up and repair .codex-vibe/config.json while preserving authored keys")
+    init.add_argument("--json", action="store_true", help="Print machine-readable output")
     init.set_defaults(handler=cmd_init)
 
     install = subparsers.add_parser(
@@ -1511,6 +1617,12 @@ def build_parser() -> argparse.ArgumentParser:
     update.add_argument("--force", action="store_true", help="Apply after review and back up replaced files")
     update.add_argument("--json", action="store_true", help="Print machine-readable output")
     update.set_defaults(handler=cmd_update)
+
+    uninstall = subparsers.add_parser("uninstall", help="Preview or move the portable starter to a recovery folder")
+    uninstall.add_argument("target", help="Target project directory")
+    uninstall.add_argument("--force", action="store_true", help="Move matching and modified starter files into a timestamped recovery folder")
+    uninstall.add_argument("--json", action="store_true", help="Print machine-readable output")
+    uninstall.set_defaults(handler=cmd_uninstall)
 
     new = subparsers.add_parser("new", help="Create a quick, guided, standard, or formal workflow bundle")
     new.add_argument("workflow_id")
@@ -1552,6 +1664,10 @@ def build_parser() -> argparse.ArgumentParser:
     profiles = subparsers.add_parser("profiles", help="List capability profiles")
     profiles.add_argument("--json", action="store_true", help="Print machine-readable output")
     profiles.set_defaults(handler=cmd_profiles)
+
+    agents_snippet = subparsers.add_parser("agents-snippet", help="Print a read-only AGENTS.md routing snippet")
+    agents_snippet.add_argument("--json", action="store_true", help="Print machine-readable output")
+    agents_snippet.set_defaults(handler=cmd_agents_snippet)
 
     version = subparsers.add_parser("version", help="Show workflow and schema versions")
     version.add_argument("--json", action="store_true", help="Print machine-readable output")

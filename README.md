@@ -151,7 +151,7 @@ From this repository, copy the portable starter into an existing application rep
 python3 scripts/codex-vibe.py install /absolute/path/to/your-project
 ```
 
-The installer performs a conflict preflight, preserves an authored `AGENTS.md`, and stops before partial copying when a starter file already exists. Review the backup behavior before using `--force`.
+The installer performs a conflict preflight, preserves an authored `AGENTS.md`, and is idempotent for unchanged starter files. Modified workflow-owned files require explicit `--force` after review; replacements receive timestamped backups.
 
 Check an installation and continue from a fresh Codex session:
 
@@ -229,6 +229,8 @@ This is a workflow kit, not an autonomous deployment system. It does not:
 The validator is a structural guard, not a replacement for project-specific tests, code review, security review, or human judgment.
 
 Use `diff` before installing an update. `update --force` is the explicit mutation path and creates timestamped backups for replaced starter files. Symlinked destinations are rejected. Schema v1 state is migrated without dropping custom keys, and JSON output is available for automation.
+
+The reversible `uninstall --force` path moves only portable starter files to `.codex-vibe/removed/<timestamp>/`; it does not delete authored workflow bundles or `AGENTS.md`. Use `agents-snippet` when a project needs a routing block for manual review.
 
 ## Contributing
 

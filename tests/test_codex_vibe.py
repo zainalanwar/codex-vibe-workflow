@@ -27,6 +27,40 @@ class CodexVibeCliTests(unittest.TestCase):
         )
         return result
 
+    def bundle(self, workflow_id):
+        return self.project / "docs" / "workflows" / workflow_id
+
+    def fill_brief(self, workflow_id):
+        brief = self.bundle(workflow_id) / "01-brief.md"
+        text = brief.read_text()
+        text = text.replace(
+            "What should be easier, faster, safer, or newly possible for the user?",
+            "A user can complete the smallest useful outcome.",
+        )
+        text = text.replace("### In scope\n\n-", "### In scope\n\n- The smallest useful increment.")
+        brief.write_text(text)
+
+    def fill_clarify(self, workflow_id):
+        clarify = self.bundle(workflow_id) / "02-clarify.md"
+        text = clarify.read_text()
+        text = text.replace("- Question:\n", "- Question: What is the smallest useful outcome?\n")
+        text = text.replace("- Why it matters:\n", "- Why it matters: It prevents unnecessary scope.\n")
+        text = text.replace(
+            "- Answer (original wording, if nuance matters):\n",
+            "- Answer (original wording, if nuance matters): Keep it simple.\n",
+        )
+        text = text.replace(
+            "- Decision (normalized English):\n",
+            "- Decision (normalized English): Deliver the smallest useful outcome first.\n",
+        )
+        text = text.replace("Status: open / answered / confirmed", "Status: confirmed")
+        text = text.replace(
+            "|  |  |  |  |\n",
+            "| Smallest useful outcome | Keep the first increment focused | Yes | 2026-08-12 |\n",
+        )
+        text = text.replace("- [ ]", "- [x]")
+        clarify.write_text(text)
+
     def test_all_routes_create_valid_bundles(self):
         self.assertEqual(self.run_cli("init").returncode, 0)
         self.assertTrue((self.project / "docs" / "PROJECT-MAP.md").exists())
@@ -53,12 +87,13 @@ class CodexVibeCliTests(unittest.TestCase):
         self.assertEqual(self.run_cli("init").returncode, 0)
         created = self.run_cli("new", "beginner-case", "--route", "guided")
         self.assertEqual(created.returncode, 0, created.stdout + created.stderr)
-        bundle = self.project / "docs" / "workflows" / "beginner-case"
+        bundle = self.bundle("beginner-case")
         self.assertTrue((bundle / "02-clarify.md").exists())
         manifest = json.loads((bundle / "manifest.json").read_text())
         self.assertEqual(manifest["current_stage"], "brief")
         self.assertEqual(manifest["stages"][1], "clarify")
 
+        self.fill_brief("beginner-case")
         self.assertEqual(self.run_cli("complete", "beginner-case", "brief").returncode, 0)
         status = self.run_cli("status", "beginner-case")
         self.assertEqual(status.returncode, 0)
@@ -70,11 +105,7 @@ class CodexVibeCliTests(unittest.TestCase):
         blocked = self.run_cli("complete", "beginner-case", "clarify")
         self.assertEqual(blocked.returncode, 2)
         self.assertIn("Readiness Check", blocked.stderr)
-        clarify = bundle / "02-clarify.md"
-        confirmed = clarify.read_text().replace(
-            "Status: open / answered / confirmed", "Status: confirmed"
-        ).replace("- [ ]", "- [x]")
-        clarify.write_text(confirmed)
+        self.fill_clarify("beginner-case")
         self.assertEqual(self.run_cli("complete", "beginner-case", "clarify").returncode, 0)
         manifest = json.loads((bundle / "manifest.json").read_text())
         self.assertEqual(manifest["current_stage"], "research")
@@ -92,6 +123,7 @@ class CodexVibeCliTests(unittest.TestCase):
         wrong_stage = self.run_cli("complete", "advance-case", "plan")
         self.assertEqual(wrong_stage.returncode, 2)
         self.assertIn("Only the current stage", wrong_stage.stderr)
+        self.fill_brief("advance-case")
         self.assertEqual(self.run_cli("complete", "advance-case", "brief").returncode, 0)
         manifest = json.loads(
             (
@@ -172,14 +204,39 @@ class CodexVibeCliTests(unittest.TestCase):
         self.assertTrue((target / "docs" / "PROJECT-MAP.md").exists())
         self.assertTrue((target / "docs" / "LANGUAGE-POLICY.md").exists())
 
-        conflict = subprocess.run(
+        repeat = subprocess.run(
             [sys.executable, str(SCRIPT), "install", str(target)],
             cwd=ROOT,
             capture_output=True,
             text=True,
         )
-        self.assertEqual(conflict.returncode, 2)
-        self.assertIn("no files were changed", conflict.stderr)
+        self.assertEqual(repeat.returncode, 0, repeat.stdout + repeat.stderr)
+
+        changed = target / "docs" / "CAPABILITIES.md"
+        changed.write_text(changed.read_text() + "\nLocal change\n")
+        diff = subprocess.run(
+            [sys.executable, str(SCRIPT), "diff", str(target), "--json"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(diff.returncode, 0)
+        self.assertIn("CAPABILITIES.md", diff.stdout)
+        blocked_update = subprocess.run(
+            [sys.executable, str(SCRIPT), "update", str(target)],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(blocked_update.returncode, 0)
+        update = subprocess.run(
+            [sys.executable, str(SCRIPT), "update", str(target), "--force"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(update.returncode, 0, update.stdout + update.stderr)
+        self.assertTrue(list((target / "docs").glob("CAPABILITIES.md.bak.*")))
 
         preflight_target = self.project / "preflight-target"
         (preflight_target / "scripts").mkdir(parents=True)
@@ -194,6 +251,65 @@ class CodexVibeCliTests(unittest.TestCase):
         self.assertEqual(preflight.returncode, 2)
         self.assertEqual(existing_script.read_text(), "team-owned script\n")
         self.assertFalse((preflight_target / ".agents" / "skills").exists())
+
+    def test_strict_validation_and_completion_require_meaningful_content(self):
+        self.assertEqual(self.run_cli("init").returncode, 0)
+        self.assertEqual(self.run_cli("new", "strict-case", "--route", "quick").returncode, 0)
+        strict = self.run_cli("validate", "strict-case", "--strict")
+        self.assertEqual(strict.returncode, 1)
+        self.assertIn("template prompts", strict.stdout)
+        blocked = self.run_cli("complete", "strict-case", "brief")
+        self.assertEqual(blocked.returncode, 2)
+        self.fill_brief("strict-case")
+        self.assertEqual(self.run_cli("complete", "strict-case", "brief").returncode, 0)
+
+    def test_prompt_resume_json_and_transition_history(self):
+        self.assertEqual(self.run_cli("init").returncode, 0)
+        self.assertEqual(
+            self.run_cli(
+                "new", "context-case", "--route", "guided", "--profile", "beginner-coach"
+            ).returncode,
+            0,
+        )
+        status = self.run_cli("status", "context-case", "--json")
+        self.assertEqual(status.returncode, 0)
+        status_data = json.loads(status.stdout)
+        self.assertEqual(status_data["capability_profile"], "beginner-coach")
+        self.assertEqual(status_data["transition_count"], 1)
+        prompt = self.run_cli("prompt", "context-case", "--json")
+        self.assertEqual(prompt.returncode, 0)
+        prompt_data = json.loads(prompt.stdout)
+        self.assertIn("Ask one high-impact question", prompt_data["prompt"])
+        self.assertIn("01-brief", prompt_data["prompt"])
+        resume = self.run_cli("resume", "context-case", "--json")
+        self.assertEqual(resume.returncode, 0)
+        self.assertEqual(json.loads(resume.stdout)["current_stage"], "brief")
+
+    def test_init_migrates_schema_one_config_with_backup(self):
+        self.assertEqual(self.run_cli("init").returncode, 0)
+        config_path = self.project / ".codex-vibe" / "config.json"
+        config = json.loads(config_path.read_text())
+        config["schema_version"] = 1
+        config.pop("workflow_version", None)
+        config.pop("default_profile", None)
+        config_path.write_text(json.dumps(config))
+        migrated = self.run_cli("init")
+        self.assertEqual(migrated.returncode, 0, migrated.stdout + migrated.stderr)
+        current = json.loads(config_path.read_text())
+        self.assertEqual(current["schema_version"], 2)
+        self.assertEqual(current["workflow_version"], "0.2.0")
+        self.assertTrue(list(config_path.parent.glob("config.json.bak.*")))
+
+    def test_doctor_and_profiles(self):
+        self.assertEqual(self.run_cli("init").returncode, 0)
+        doctor = self.run_cli("doctor", "--json")
+        self.assertEqual(doctor.returncode, 0, doctor.stdout + doctor.stderr)
+        self.assertEqual(json.loads(doctor.stdout)["status"], "PASS")
+        profiles = self.run_cli("profiles", "--json")
+        self.assertEqual(profiles.returncode, 0)
+        names = {item["name"] for item in json.loads(profiles.stdout)}
+        self.assertIn("beginner-coach", names)
+        self.assertIn("no-tools", names)
 
 
 if __name__ == "__main__":

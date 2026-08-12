@@ -1,6 +1,6 @@
 {
   "workflow": "codex-vibe",
-  "schema_version": 1,
+  "schema_version": 2,
   "workflow_root": "docs/workflows",
   "default_route": "standard",
   "beginner_route": "guided",
@@ -29,5 +29,7 @@
       "destructive",
       "production"
     ]
-  }
+  },
+  "workflow_version": "0.2.0",
+  "default_profile": "balanced-builder"
 }

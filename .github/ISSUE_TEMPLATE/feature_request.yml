@@ -1,0 +1,31 @@
+name: Workflow improvement
+description: Propose an improvement to activation, correctness, continuity, or distribution.
+title: "feat: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: What is difficult, confusing, or unsafe today?
+    validations:
+      required: true
+  - type: textarea
+    id: user
+    attributes:
+      label: User outcome
+      description: What should become easier, faster, or safer?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the smallest useful change. Implementation details are optional.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

@@ -1,0 +1,23 @@
+name: Beginner experience
+description: Tell us where a new user got stuck or what would make the workflow friendlier.
+title: "beginner: "
+labels:
+  - beginner-experience
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: What were you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: stuck
+    attributes:
+      label: Where did you get stuck?
+      description: Include the exact wording that was confusing, without secrets or private data.
+    validations:
+      required: true
+  - type: textarea
+    id: improvement
+    attributes:
+      label: What would have helped?

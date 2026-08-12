@@ -1,0 +1,48 @@
+name: Bug report
+description: Report a reproducible problem in the CLI, skill, templates, or documentation.
+title: "bug: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve Codex Vibe Workflow. Please remove secrets and private paths before submitting.
+  - type: input
+    id: version
+    attributes:
+      label: Workflow version
+      placeholder: "0.2.0"
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command or Codex route
+      placeholder: "python3 scripts/codex-vibe.py validate demo --strict"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: List the smallest steps that reproduce the behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Safe logs or screenshots
+      description: Remove tokens, credentials, private paths, and personal data.

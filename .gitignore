@@ -7,3 +7,5 @@ experiments/
 .agents/.cache/
 .codex/
 
+# Timestamped migration backups are local recovery files, not workflow state.
+.codex-vibe/*.bak*

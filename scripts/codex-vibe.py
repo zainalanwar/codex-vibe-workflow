@@ -647,6 +647,7 @@ def install_sources() -> list[tuple[Path, Path]]:
             Path("docs/COMPATIBILITY.md"),
         ),
         (source_root / "START-HERE.md", Path("START-HERE.md")),
+        (source_root / "VERSION", Path("VERSION")),
     ]
 
 
@@ -954,6 +955,13 @@ def artifact_entries(manifest: dict[str, Any]) -> Iterable[tuple[str, dict[str, 
     return ((stage, info) for stage, info in artifacts.items() if isinstance(info, dict))
 
 
+def artifact_info(manifest: dict[str, Any], stage: str) -> dict[str, Any]:
+    artifacts = manifest.get("artifacts")
+    if not isinstance(artifacts, dict) or not isinstance(artifacts.get(stage), dict):
+        raise WorkflowError(f"Manifest is missing a valid artifact entry for stage '{stage}'.")
+    return artifacts[stage]
+
+
 def section_body(text: str, heading: str) -> str:
     marker = f"## {heading}"
     lines = text.splitlines()
@@ -1069,6 +1077,7 @@ def cmd_status(args: argparse.Namespace) -> int:
     manifest = load_manifest(bundle)
     integrity = manifest_integrity_issues(manifest)
     current = manifest.get("current_stage")
+    artifacts = manifest.get("artifacts") if isinstance(manifest.get("artifacts"), dict) else {}
     payload = {
         "workflow_id": manifest["workflow_id"],
         "title": manifest.get("title", ""),
@@ -1079,8 +1088,8 @@ def cmd_status(args: argparse.Namespace) -> int:
         "stages": [
             {
                 "stage": stage,
-                "status": manifest["artifacts"][stage]["status"],
-                "artifact": manifest["artifacts"][stage]["file"],
+                "status": artifacts.get(stage, {}).get("status", "invalid"),
+                "artifact": artifacts.get(stage, {}).get("file", ""),
             }
             for stage in manifest["stages"]
         ],
@@ -1102,8 +1111,8 @@ def cmd_status(args: argparse.Namespace) -> int:
     print("| Stage | Status | Artifact |")
     print("|---|---|---|")
     for stage in manifest["stages"]:
-        info = manifest["artifacts"][stage]
-        print(f"| {stage} | {info['status']} | {info['file']} |")
+        info = artifacts.get(stage, {})
+        print(f"| {stage} | {info.get('status', 'invalid')} | {info.get('file', '')} |")
     if current:
         print("")
         print(f"Next action: {STAGE_ACTIONS[current]}")
@@ -1128,7 +1137,7 @@ def cmd_next(args: argparse.Namespace) -> int:
         else:
             print("No remaining stage. Workflow is complete.")
         return 0
-    info = manifest["artifacts"][current]
+    info = artifact_info(manifest, current)
     payload = {
         "workflow_id": manifest["workflow_id"],
         "route": manifest["route"],
@@ -1166,13 +1175,16 @@ def cmd_complete(args: argparse.Namespace) -> int:
     bundle = workflow_path(root, slugify(args.workflow_id))
     manifest = load_manifest(bundle)
     stage = args.stage
-    if stage not in manifest["stages"]:
+    stages = manifest.get("stages")
+    if not isinstance(stages, list):
+        raise WorkflowError("Manifest stages must be a list.")
+    if stage not in stages:
         raise WorkflowError(f"Stage '{stage}' is not part of the {manifest['route']} route.")
     if manifest.get("current_stage") != stage:
         raise WorkflowError(
             f"Only the current stage can be completed (current: {manifest.get('current_stage')})."
         )
-    info = manifest["artifacts"][stage]
+    info = artifact_info(manifest, stage)
     artifact = bundle / info["file"]
     issues = validate_bundle(root, bundle, only_stage=stage, strict=True)
     if stage == "clarify":
@@ -1187,12 +1199,13 @@ def cmd_complete(args: argparse.Namespace) -> int:
     info["status"] = "complete"
     info["completed_at"] = now_iso()
     set_frontmatter_status(artifact, "complete")
-    index = manifest["stages"].index(stage)
-    if index + 1 < len(manifest["stages"]):
-        next_stage = manifest["stages"][index + 1]
+    index = stages.index(stage)
+    if index + 1 < len(stages):
+        next_stage = stages[index + 1]
         manifest["current_stage"] = next_stage
-        manifest["artifacts"][next_stage]["status"] = "in_progress"
-        set_frontmatter_status(bundle / manifest["artifacts"][next_stage]["file"], "in_progress")
+        next_info = artifact_info(manifest, next_stage)
+        next_info["status"] = "in_progress"
+        set_frontmatter_status(bundle / next_info["file"], "in_progress")
     else:
         manifest["current_stage"] = None
         manifest["status"] = "complete"
@@ -1367,7 +1380,7 @@ def context_packet(root: Path, manifest: dict[str, Any], bundle: Path, *, includ
         if (root / candidate).exists():
             read_paths.append(str(candidate))
     if current:
-        current_file = manifest["artifacts"][current]["file"]
+        current_file = artifact_info(manifest, current)["file"]
         read_paths.append(str((WORKFLOW_DIR / bundle.name / current_file)))
     skill_path = Path(".agents/skills/codex-vibe/SKILL.md")
     if (root / skill_path).exists():
@@ -1411,7 +1424,7 @@ def context_packet(root: Path, manifest: dict[str, Any], bundle: Path, *, includ
     else:
         prompt_lines.extend(["", "The workflow is complete. Summarize evidence and follow-ups rather than starting new work automatically."])
     if include_artifact and current:
-        artifact = bundle / manifest["artifacts"][current]["file"]
+        artifact = bundle / artifact_info(manifest, current)["file"]
         excerpt = artifact.read_text(encoding="utf-8")[:12000]
         prompt_lines.extend(["", "Current artifact excerpt:", "```markdown", excerpt, "```"])
     return {
@@ -1447,8 +1460,9 @@ def cmd_resume(args: argparse.Namespace) -> int:
     bundle = workflow_path(root, slugify(args.workflow_id))
     manifest = load_manifest(bundle)
     packet = context_packet(root, manifest, bundle)
-    completed = [stage for stage in manifest["stages"] if manifest["artifacts"][stage]["status"] == "complete"]
-    pending = [stage for stage in manifest["stages"] if manifest["artifacts"][stage]["status"] != "complete"]
+    artifacts = manifest.get("artifacts") if isinstance(manifest.get("artifacts"), dict) else {}
+    completed = [stage for stage in manifest["stages"] if artifacts.get(stage, {}).get("status") == "complete"]
+    pending = [stage for stage in manifest["stages"] if artifacts.get(stage, {}).get("status") != "complete"]
     history = manifest.get("transition_history", [])
     last_event = history[-1] if history else None
     payload = {

@@ -9,3 +9,4 @@ experiments/
 
 # Timestamped migration backups are local recovery files, not workflow state.
 .codex-vibe/*.bak*
+.codex-vibe/removed/

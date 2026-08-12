@@ -192,7 +192,7 @@ The workflow will help you move through:
 
 The public release is continuously checked with:
 
-- 13 unit tests for route creation, strict validation, guided clarification, installer updates, state migration, context packets, and safety guards.
+- 18 unit tests for route creation, strict validation, guided clarification, installer updates/uninstall, state migration, context packets, and safety guards.
 - Python compilation checks for `scripts/codex-vibe.py`.
 - Whitespace and public-content checks.
 - GitHub Actions on Python 3.9, 3.11, and 3.12.
